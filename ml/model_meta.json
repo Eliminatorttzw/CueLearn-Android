@@ -1,0 +1,46 @@
+{
+  "model_version": "review-risk-v2",
+  "selected_learner": "Calibrated Naive Bayes (Platt Sigmoid)",
+  "feature_count": 19,
+  "feature_columns": [
+    "prior_review_count",
+    "hours_since_last_review",
+    "prior_unaided_count",
+    "prior_unaided_accuracy",
+    "last_rating",
+    "pre_word_lookup_count",
+    "pre_context_replay_count",
+    "pre_study_seconds",
+    "word_difficulty_level",
+    "log_hours_since_last_review",
+    "est_retrievability",
+    "prior_consecutive_correct",
+    "last_first_answer_wrong",
+    "metacognition_gap",
+    "learner_global_accuracy",
+    "learner_total_rounds",
+    "learner_recent_3_wrong_rate",
+    "lookup_to_replay_ratio",
+    "context_sentence_word_count"
+  ],
+  "threshold": 0.5,
+  "data_source": "REAL_TRIAL_DATA",
+  "class_values": [
+    "0",
+    "1"
+  ],
+  "cv_summary": {
+    "accuracy": 0.7412,
+    "auc": 0.7422,
+    "wrong_precision": 0.6286,
+    "wrong_recall": 0.7097,
+    "wrong_f1": 0.6667,
+    "brier_score": 0.198
+  },
+  "runtime_versions": {
+    "python": "3.13.18",
+    "orange3": "3.41.0",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5"
+  }
+}

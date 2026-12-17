@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "CueLearn",
+    "slug": "cuelearn-mobile",
+    "owner": "eliminatorttzw",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.cuelearn.mobile",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "backgroundColor": "#EDF4FF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-video",
+      "expo-secure-store",
+      "./plugins/withCleartextHost"
+    ],
+    "extra": {
+      "apiBaseUrl": "http://8.153.177.51:18080",
+      "eas": {
+        "projectId": "f0d51618-107e-429e-8b58-6ec5c2e44a1e"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=CueLearn FastAPI Adaptive Review and Orange Inference Service
+After=network.target cuelearn-pb.service
+Requires=cuelearn-pb.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/cuelearn/inference
+Environment=QT_QPA_PLATFORM=offscreen
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/opt/cuelearn/inference/.env
+ExecStart=/opt/cuelearn/inference/.venv/bin/uvicorn --factory src.main:get_asgi_app --host 127.0.0.1 --port 18000 --workers 1
+Restart=always
+RestartSec=3
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,1440 @@
+{
+  "data_source": "REAL_TRIAL_DATA",
+  "csv_path": "data/real_learning_data.csv",
+  "model_version": "review-risk-v2",
+  "selected_learner": "Calibrated Naive Bayes (Platt Sigmoid)",
+  "feature_count": 19,
+  "threshold": 0.5,
+  "threshold_optimization": {
+    "recommended_threshold": 0.5,
+    "best_point": {
+      "threshold": 0.5,
+      "accuracy": 0.7412,
+      "precision": 0.6286,
+      "recall": 0.7097,
+      "f1": 0.6667,
+      "youden_j": 0.4689
+    },
+    "curve": [
+      {
+        "threshold": 0.35,
+        "accuracy": 0.7294,
+        "precision": 0.6111,
+        "recall": 0.7097,
+        "f1": 0.6567,
+        "youden_j": 0.4504
+      },
+      {
+        "threshold": 0.36,
+        "accuracy": 0.7294,
+        "precision": 0.6111,
+        "recall": 0.7097,
+        "f1": 0.6567,
+        "youden_j": 0.4504
+      },
+      {
+        "threshold": 0.37,
+        "accuracy": 0.7294,
+        "precision": 0.6111,
+        "recall": 0.7097,
+        "f1": 0.6567,
+        "youden_j": 0.4504
+      },
+      {
+        "threshold": 0.38,
+        "accuracy": 0.7294,
+        "precision": 0.6111,
+        "recall": 0.7097,
+        "f1": 0.6567,
+        "youden_j": 0.4504
+      },
+      {
+        "threshold": 0.39,
+        "accuracy": 0.7294,
+        "precision": 0.6111,
+        "recall": 0.7097,
+        "f1": 0.6567,
+        "youden_j": 0.4504
+      },
+      {
+        "threshold": 0.4,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.41,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.42,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.43,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.44,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.45,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.46,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.47,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.48,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.49,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.51,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.52,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.53,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.54,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.55,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.56,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.57,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.58,
+        "accuracy": 0.7412,
+        "precision": 0.6286,
+        "recall": 0.7097,
+        "f1": 0.6667,
+        "youden_j": 0.4689
+      },
+      {
+        "threshold": 0.59,
+        "accuracy": 0.7294,
+        "precision": 0.6176,
+        "recall": 0.6774,
+        "f1": 0.6462,
+        "youden_j": 0.4367
+      },
+      {
+        "threshold": 0.6,
+        "accuracy": 0.7294,
+        "precision": 0.6176,
+        "recall": 0.6774,
+        "f1": 0.6462,
+        "youden_j": 0.4367
+      },
+      {
+        "threshold": 0.61,
+        "accuracy": 0.7294,
+        "precision": 0.6176,
+        "recall": 0.6774,
+        "f1": 0.6462,
+        "youden_j": 0.4367
+      },
+      {
+        "threshold": 0.62,
+        "accuracy": 0.7294,
+        "precision": 0.6176,
+        "recall": 0.6774,
+        "f1": 0.6462,
+        "youden_j": 0.4367
+      },
+      {
+        "threshold": 0.63,
+        "accuracy": 0.7176,
+        "precision": 0.6061,
+        "recall": 0.6452,
+        "f1": 0.625,
+        "youden_j": 0.4044
+      },
+      {
+        "threshold": 0.64,
+        "accuracy": 0.7176,
+        "precision": 0.6061,
+        "recall": 0.6452,
+        "f1": 0.625,
+        "youden_j": 0.4044
+      },
+      {
+        "threshold": 0.65,
+        "accuracy": 0.7176,
+        "precision": 0.6061,
+        "recall": 0.6452,
+        "f1": 0.625,
+        "youden_j": 0.4044
+      }
+    ]
+  },
+  "n_learners": 5,
+  "n_samples": 85,
+  "label_distribution": {
+    "correct_0": 54,
+    "wrong_1": 31
+  },
+  "ablation_v1_9features": {
+    "v1 Shallow Tree (9 features)": {
+      "accuracy": 0.5765,
+      "auc": 0.6198,
+      "wrong_precision": 0.4286,
+      "wrong_recall": 0.4839,
+      "wrong_f1": 0.4545,
+      "brier_score": 0.2797,
+      "log_loss": 4.2896,
+      "confusion_matrix": {
+        "tn": 34,
+        "fp": 20,
+        "fn": 16,
+        "tp": 15
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_165340_86ffdc",
+          "learner_group": "S02",
+          "word": "ambiguous",
+          "p_error": 0.4545
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.4545
+        },
+        {
+          "round_id": "r_20261212_165355_3df592",
+          "learner_group": "S02",
+          "word": "context",
+          "p_error": 0.4545
+        },
+        {
+          "round_id": "r_20261212_165401_ec7efa",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.4545
+        },
+        {
+          "round_id": "r_20261212_165408_d32c62",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.25
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041415_b86adc",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.5
+        },
+        {
+          "round_id": "r_20261212_041450_d73105",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.5
+        },
+        {
+          "round_id": "r_20261212_041614_466bbb",
+          "learner_group": "S01",
+          "word": "infer",
+          "p_error": 0.6
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.8333
+        },
+        {
+          "round_id": "r_20261212_041638_4071eb",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 1.0
+        }
+      ]
+    },
+    "v1 Logistic Regression (9 features)": {
+      "accuracy": 0.6353,
+      "auc": 0.6723,
+      "wrong_precision": 0.5,
+      "wrong_recall": 0.3226,
+      "wrong_f1": 0.3922,
+      "brier_score": 0.2262,
+      "log_loss": 0.8213,
+      "confusion_matrix": {
+        "tn": 44,
+        "fp": 10,
+        "fn": 21,
+        "tp": 10
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_041540_3f51b4",
+          "learner_group": "S01",
+          "word": "pragmatic",
+          "p_error": 0.2473
+        },
+        {
+          "round_id": "r_20261212_165340_86ffdc",
+          "learner_group": "S02",
+          "word": "ambiguous",
+          "p_error": 0.4642
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.2228
+        },
+        {
+          "round_id": "r_20261212_165401_ec7efa",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.3538
+        },
+        {
+          "round_id": "r_20261212_165408_d32c62",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.1262
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041415_b86adc",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.5847
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.7016
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.7273
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.7397
+        },
+        {
+          "round_id": "r_20261212_170656_bf2bdc",
+          "learner_group": "S03",
+          "word": "coherent",
+          "p_error": 0.513
+        }
+      ]
+    },
+    "v1 Random Forest (9 features)": {
+      "accuracy": 0.6706,
+      "auc": 0.6888,
+      "wrong_precision": 0.5517,
+      "wrong_recall": 0.5161,
+      "wrong_f1": 0.5333,
+      "brier_score": 0.2163,
+      "log_loss": 0.6185,
+      "confusion_matrix": {
+        "tn": 41,
+        "fp": 13,
+        "fn": 15,
+        "tp": 16
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_165340_86ffdc",
+          "learner_group": "S02",
+          "word": "ambiguous",
+          "p_error": 0.4317
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.326
+        },
+        {
+          "round_id": "r_20261212_165401_ec7efa",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.3641
+        },
+        {
+          "round_id": "r_20261212_165408_d32c62",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.1799
+        },
+        {
+          "round_id": "r_20261212_165414_d0a675",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.1542
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041415_b86adc",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.5008
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.7836
+        },
+        {
+          "round_id": "r_20261212_041638_4071eb",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 0.6649
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.7582
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.6794
+        }
+      ]
+    }
+  },
+  "cv_metrics": {
+    "Constant (Majority Baseline)": {
+      "accuracy": 0.6353,
+      "auc": 0.3384,
+      "wrong_precision": 0.0,
+      "wrong_recall": 0.0,
+      "wrong_f1": 0.0,
+      "brier_score": 0.2484,
+      "log_loss": 0.6922,
+      "confusion_matrix": {
+        "tn": 54,
+        "fp": 0,
+        "fn": 31,
+        "tp": 0
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_041508_3dd0bd",
+          "learner_group": "S01",
+          "word": "coherent",
+          "p_error": 0.4386
+        },
+        {
+          "round_id": "r_20261212_041540_3f51b4",
+          "learner_group": "S01",
+          "word": "pragmatic",
+          "p_error": 0.4386
+        },
+        {
+          "round_id": "r_20261212_041552_ca1709",
+          "learner_group": "S01",
+          "word": "infer",
+          "p_error": 0.4386
+        },
+        {
+          "round_id": "r_20261212_165340_86ffdc",
+          "learner_group": "S02",
+          "word": "ambiguous",
+          "p_error": 0.3016
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.3016
+        }
+      ],
+      "false_positive_examples": []
+    },
+    "Logistic Regression (L2, C=0.3)": {
+      "accuracy": 0.6471,
+      "auc": 0.6565,
+      "wrong_precision": 0.5172,
+      "wrong_recall": 0.4839,
+      "wrong_f1": 0.5,
+      "brier_score": 0.2434,
+      "log_loss": 0.782,
+      "confusion_matrix": {
+        "tn": 40,
+        "fp": 14,
+        "fn": 16,
+        "tp": 15
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_041540_3f51b4",
+          "learner_group": "S01",
+          "word": "pragmatic",
+          "p_error": 0.1604
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.2502
+        },
+        {
+          "round_id": "r_20261212_165401_ec7efa",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.3073
+        },
+        {
+          "round_id": "r_20261212_165408_d32c62",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.2407
+        },
+        {
+          "round_id": "r_20261212_165414_d0a675",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.3495
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041415_b86adc",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.6671
+        },
+        {
+          "round_id": "r_20261212_041614_466bbb",
+          "learner_group": "S01",
+          "word": "infer",
+          "p_error": 0.5471
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.7245
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.5461
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.5492
+        }
+      ]
+    },
+    "Shallow Tree (d=3, leaf=4)": {
+      "accuracy": 0.5765,
+      "auc": 0.5884,
+      "wrong_precision": 0.4194,
+      "wrong_recall": 0.4194,
+      "wrong_f1": 0.4194,
+      "brier_score": 0.3181,
+      "log_loss": 5.2565,
+      "confusion_matrix": {
+        "tn": 36,
+        "fp": 18,
+        "fn": 18,
+        "tp": 13
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_041540_3f51b4",
+          "learner_group": "S01",
+          "word": "pragmatic",
+          "p_error": 0.2222
+        },
+        {
+          "round_id": "r_20261212_165430_70f049",
+          "learner_group": "S02",
+          "word": "context",
+          "p_error": 0.25
+        },
+        {
+          "round_id": "r_20261212_165440_0688b6",
+          "learner_group": "S02",
+          "word": "pragmatic",
+          "p_error": 0.0
+        },
+        {
+          "round_id": "r_20261212_165454_83d54f",
+          "learner_group": "S02",
+          "word": "subtle",
+          "p_error": 0.0
+        },
+        {
+          "round_id": "r_20261212_165501_d4fa94",
+          "learner_group": "S02",
+          "word": "retain",
+          "p_error": 0.0
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041614_466bbb",
+          "learner_group": "S01",
+          "word": "infer",
+          "p_error": 0.697
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.697
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.697
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.697
+        },
+        {
+          "round_id": "r_20261212_165423_ee6f27",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.5625
+        }
+      ]
+    },
+    "Random Forest (50 trees, d=4)": {
+      "accuracy": 0.6471,
+      "auc": 0.6953,
+      "wrong_precision": 0.5185,
+      "wrong_recall": 0.4516,
+      "wrong_f1": 0.4828,
+      "brier_score": 0.2253,
+      "log_loss": 0.6328,
+      "confusion_matrix": {
+        "tn": 41,
+        "fp": 13,
+        "fn": 17,
+        "tp": 14
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.2869
+        },
+        {
+          "round_id": "r_20261212_165401_ec7efa",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.3335
+        },
+        {
+          "round_id": "r_20261212_165408_d32c62",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.1929
+        },
+        {
+          "round_id": "r_20261212_165414_d0a675",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.1872
+        },
+        {
+          "round_id": "r_20261212_165430_70f049",
+          "learner_group": "S02",
+          "word": "context",
+          "p_error": 0.3378
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041415_b86adc",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.5138
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.7273
+        },
+        {
+          "round_id": "r_20261212_041638_4071eb",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 0.6194
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.6774
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.6406
+        }
+      ]
+    },
+    "Gradient Boosting (50 trees, d=3)": {
+      "accuracy": 0.6,
+      "auc": 0.647,
+      "wrong_precision": 0.4348,
+      "wrong_recall": 0.3226,
+      "wrong_f1": 0.3704,
+      "brier_score": 0.2805,
+      "log_loss": 0.8216,
+      "confusion_matrix": {
+        "tn": 41,
+        "fp": 13,
+        "fn": 21,
+        "tp": 10
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_041508_3dd0bd",
+          "learner_group": "S01",
+          "word": "coherent",
+          "p_error": 0.4257
+        },
+        {
+          "round_id": "r_20261212_041540_3f51b4",
+          "learner_group": "S01",
+          "word": "pragmatic",
+          "p_error": 0.1182
+        },
+        {
+          "round_id": "r_20261212_165340_86ffdc",
+          "learner_group": "S02",
+          "word": "ambiguous",
+          "p_error": 0.4617
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.1362
+        },
+        {
+          "round_id": "r_20261212_165401_ec7efa",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.3517
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041614_466bbb",
+          "learner_group": "S01",
+          "word": "infer",
+          "p_error": 0.7194
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.7464
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.5895
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.5572
+        },
+        {
+          "round_id": "r_20261212_170656_bf2bdc",
+          "learner_group": "S03",
+          "word": "coherent",
+          "p_error": 0.8363
+        }
+      ]
+    },
+    "Neural Network (MLP 32-16)": {
+      "accuracy": 0.6,
+      "auc": 0.6072,
+      "wrong_precision": 0.44,
+      "wrong_recall": 0.3548,
+      "wrong_f1": 0.3929,
+      "brier_score": 0.3433,
+      "log_loss": 2.3544,
+      "confusion_matrix": {
+        "tn": 40,
+        "fp": 14,
+        "fn": 20,
+        "tp": 11
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_041508_3dd0bd",
+          "learner_group": "S01",
+          "word": "coherent",
+          "p_error": 0.3527
+        },
+        {
+          "round_id": "r_20261212_041540_3f51b4",
+          "learner_group": "S01",
+          "word": "pragmatic",
+          "p_error": 0.0
+        },
+        {
+          "round_id": "r_20261212_041552_ca1709",
+          "learner_group": "S01",
+          "word": "infer",
+          "p_error": 0.3308
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.0026
+        },
+        {
+          "round_id": "r_20261212_165401_ec7efa",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.0162
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.8008
+        },
+        {
+          "round_id": "r_20261212_041638_4071eb",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 0.947
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.9709
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.8933
+        },
+        {
+          "round_id": "r_20261212_170656_bf2bdc",
+          "learner_group": "S03",
+          "word": "coherent",
+          "p_error": 0.9066
+        }
+      ]
+    },
+    "SVM (RBF, C=1.0)": {
+      "accuracy": 0.6118,
+      "auc": 0.6547,
+      "wrong_precision": 0.4444,
+      "wrong_recall": 0.2581,
+      "wrong_f1": 0.3265,
+      "brier_score": 0.2297,
+      "log_loss": 0.65,
+      "confusion_matrix": {
+        "tn": 44,
+        "fp": 10,
+        "fn": 23,
+        "tp": 8
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_041508_3dd0bd",
+          "learner_group": "S01",
+          "word": "coherent",
+          "p_error": 0.4139
+        },
+        {
+          "round_id": "r_20261212_041540_3f51b4",
+          "learner_group": "S01",
+          "word": "pragmatic",
+          "p_error": 0.2586
+        },
+        {
+          "round_id": "r_20261212_165340_86ffdc",
+          "learner_group": "S02",
+          "word": "ambiguous",
+          "p_error": 0.3028
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.301
+        },
+        {
+          "round_id": "r_20261212_165355_3df592",
+          "learner_group": "S02",
+          "word": "context",
+          "p_error": 0.3046
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.6866
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.5736
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.5833
+        },
+        {
+          "round_id": "r_20261212_170656_bf2bdc",
+          "learner_group": "S03",
+          "word": "coherent",
+          "p_error": 0.5653
+        },
+        {
+          "round_id": "r_20261212_170722_e175e2",
+          "learner_group": "S03",
+          "word": "resilient",
+          "p_error": 0.5333
+        }
+      ]
+    },
+    "Stacking (NB + RF + LR -> LR)": {
+      "accuracy": 0.6353,
+      "auc": 0.6732,
+      "wrong_precision": 0.5,
+      "wrong_recall": 0.4194,
+      "wrong_f1": 0.4561,
+      "brier_score": 0.2099,
+      "log_loss": 0.6063,
+      "confusion_matrix": {
+        "tn": 41,
+        "fp": 13,
+        "fn": 18,
+        "tp": 13
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_165340_86ffdc",
+          "learner_group": "S02",
+          "word": "ambiguous",
+          "p_error": 0.4402
+        },
+        {
+          "round_id": "r_20261212_165348_08c445",
+          "learner_group": "S02",
+          "word": "coherent",
+          "p_error": 0.3978
+        },
+        {
+          "round_id": "r_20261212_165355_3df592",
+          "learner_group": "S02",
+          "word": "context",
+          "p_error": 0.4584
+        },
+        {
+          "round_id": "r_20261212_165401_ec7efa",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.4136
+        },
+        {
+          "round_id": "r_20261212_165408_d32c62",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.1936
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041415_b86adc",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.6128
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.6376
+        },
+        {
+          "round_id": "r_20261212_041638_4071eb",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 0.6207
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.6228
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.6147
+        }
+      ]
+    },
+    "Naive Bayes (MDL Discretize)": {
+      "accuracy": 0.7412,
+      "auc": 0.7428,
+      "wrong_precision": 0.6286,
+      "wrong_recall": 0.7097,
+      "wrong_f1": 0.6667,
+      "brier_score": 0.2559,
+      "log_loss": 1.5954,
+      "confusion_matrix": {
+        "tn": 41,
+        "fp": 13,
+        "fn": 9,
+        "tp": 22
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_165408_d32c62",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.0132
+        },
+        {
+          "round_id": "r_20261212_165414_d0a675",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.0165
+        },
+        {
+          "round_id": "r_20261212_165519_91dbef",
+          "learner_group": "S02",
+          "word": "pragmatic",
+          "p_error": 0.0245
+        },
+        {
+          "round_id": "r_20261212_165625_a06147",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 0.0
+        },
+        {
+          "round_id": "r_20261212_170826_6483d6",
+          "learner_group": "S03",
+          "word": "ambiguous",
+          "p_error": 0.0013
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041415_b86adc",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.9541
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.9922
+        },
+        {
+          "round_id": "r_20261212_041638_4071eb",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 0.9776
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.9674
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.9492
+        }
+      ]
+    },
+    "Calibrated Naive Bayes (Platt Sigmoid)": {
+      "accuracy": 0.7412,
+      "auc": 0.7422,
+      "wrong_precision": 0.6286,
+      "wrong_recall": 0.7097,
+      "wrong_f1": 0.6667,
+      "brier_score": 0.198,
+      "log_loss": 0.5886,
+      "confusion_matrix": {
+        "tn": 41,
+        "fp": 13,
+        "fn": 9,
+        "tp": 22
+      },
+      "false_negative_examples": [
+        {
+          "round_id": "r_20261212_165408_d32c62",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.1956
+        },
+        {
+          "round_id": "r_20261212_165414_d0a675",
+          "learner_group": "S02",
+          "word": "infer",
+          "p_error": 0.1971
+        },
+        {
+          "round_id": "r_20261212_165519_91dbef",
+          "learner_group": "S02",
+          "word": "pragmatic",
+          "p_error": 0.2007
+        },
+        {
+          "round_id": "r_20261212_165625_a06147",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 0.2436
+        },
+        {
+          "round_id": "r_20261212_170826_6483d6",
+          "learner_group": "S03",
+          "word": "ambiguous",
+          "p_error": 0.1658
+        }
+      ],
+      "false_positive_examples": [
+        {
+          "round_id": "r_20261212_041415_b86adc",
+          "learner_group": "S01",
+          "word": "ambiguous",
+          "p_error": 0.737
+        },
+        {
+          "round_id": "r_20261212_041624_d05efe",
+          "learner_group": "S01",
+          "word": "resilient",
+          "p_error": 0.7532
+        },
+        {
+          "round_id": "r_20261212_041638_4071eb",
+          "learner_group": "S01",
+          "word": "context",
+          "p_error": 0.7471
+        },
+        {
+          "round_id": "r_20261212_041705_9a9d49",
+          "learner_group": "S01",
+          "word": "retain",
+          "p_error": 0.7427
+        },
+        {
+          "round_id": "r_20261212_041722_34ff32",
+          "learner_group": "S01",
+          "word": "subtle",
+          "p_error": 0.7348
+        }
+      ]
+    }
+  },
+  "feature_ranking": [
+    {
+      "feature": "last_first_answer_wrong",
+      "label_cn": "上轮同词首答出错 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.163,
+      "gain_ratio": 0.104,
+      "gini": 0.097
+    },
+    {
+      "feature": "last_rating",
+      "label_cn": "上次自评等级",
+      "is_v2_new": false,
+      "info_gain": 0.1458,
+      "gain_ratio": 0.0767,
+      "gini": 0.0865
+    },
+    {
+      "feature": "learner_total_rounds",
+      "label_cn": "学生累计练习轮次 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.1414,
+      "gain_ratio": 0.0708,
+      "gini": 0.084
+    },
+    {
+      "feature": "prior_review_count",
+      "label_cn": "历史复习次数",
+      "is_v2_new": false,
+      "info_gain": 0.1412,
+      "gain_ratio": 0.08,
+      "gini": 0.088
+    },
+    {
+      "feature": "prior_unaided_count",
+      "label_cn": "历史无提示首答数",
+      "is_v2_new": false,
+      "info_gain": 0.1412,
+      "gain_ratio": 0.08,
+      "gini": 0.088
+    },
+    {
+      "feature": "prior_consecutive_correct",
+      "label_cn": "该词历史连对次数 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.1176,
+      "gain_ratio": 0.1011,
+      "gini": 0.0605
+    },
+    {
+      "feature": "hours_since_last_review",
+      "label_cn": "距上次复习间隔(h)",
+      "is_v2_new": false,
+      "info_gain": 0.1125,
+      "gain_ratio": 0.0563,
+      "gini": 0.0377
+    },
+    {
+      "feature": "log_hours_since_last_review",
+      "label_cn": "对数复习间隔 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.1125,
+      "gain_ratio": 0.0563,
+      "gini": 0.0377
+    },
+    {
+      "feature": "prior_unaided_accuracy",
+      "label_cn": "该词历史首答正确率",
+      "is_v2_new": false,
+      "info_gain": 0.0945,
+      "gain_ratio": 0.061,
+      "gini": 0.0436
+    },
+    {
+      "feature": "lookup_to_replay_ratio",
+      "label_cn": "查词/回听依赖比 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.0855,
+      "gain_ratio": 0.0504,
+      "gini": 0.0482
+    },
+    {
+      "feature": "learner_global_accuracy",
+      "label_cn": "学生全局历史正确率 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.0841,
+      "gain_ratio": 0.0421,
+      "gini": 0.0541
+    },
+    {
+      "feature": "est_retrievability",
+      "label_cn": "艾宾浩斯估计保持率 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.0825,
+      "gain_ratio": 0.0419,
+      "gini": 0.0249
+    },
+    {
+      "feature": "learner_recent_3_wrong_rate",
+      "label_cn": "学生近3轮出错率 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.0793,
+      "gain_ratio": 0.0403,
+      "gini": 0.0496
+    },
+    {
+      "feature": "pre_context_replay_count",
+      "label_cn": "复习前原句回听次数",
+      "is_v2_new": false,
+      "info_gain": 0.0575,
+      "gain_ratio": 0.0376,
+      "gini": 0.0274
+    },
+    {
+      "feature": "pre_word_lookup_count",
+      "label_cn": "复习前查词次数",
+      "is_v2_new": false,
+      "info_gain": 0.0539,
+      "gain_ratio": 0.0408,
+      "gini": 0.0293
+    },
+    {
+      "feature": "metacognition_gap",
+      "label_cn": "元认知自评偏差 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.0503,
+      "gain_ratio": 0.0306,
+      "gini": 0.0201
+    },
+    {
+      "feature": "context_sentence_word_count",
+      "label_cn": "原句语境词数 [v2]",
+      "is_v2_new": true,
+      "info_gain": 0.0277,
+      "gain_ratio": 0.0172,
+      "gini": 0.0183
+    },
+    {
+      "feature": "word_difficulty_level",
+      "label_cn": "词条难度等级",
+      "is_v2_new": false,
+      "info_gain": 0.0249,
+      "gain_ratio": 0.0159,
+      "gini": 0.016
+    },
+    {
+      "feature": "pre_study_seconds",
+      "label_cn": "复习前语境学习时长",
+      "is_v2_new": false,
+      "info_gain": 0.0118,
+      "gain_ratio": 0.0059,
+      "gini": 0.0074
+    }
+  ],
+  "charts": {
+    "roc": "docs/images/ml_roc_comparison.png",
+    "feature_rank": "docs/images/ml_feature_rank.png",
+    "calibration_confusion": "docs/images/ml_calibration_confusion.png"
+  },
+  "runtime_versions": {
+    "python": "3.13.18",
+    "orange3": "3.41.0",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5"
+  }
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=CueLearn PocketBase Backend Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/cuelearn/pocketbase
+ExecStart=/opt/cuelearn/pocketbase/pocketbase serve --http=127.0.0.1:18090 --dir=/var/lib/cuelearn/pb_data --migrationsDir=/opt/cuelearn/pb_migrations
+Restart=always
+RestartSec=3
+LimitNOFILE=4096
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target
