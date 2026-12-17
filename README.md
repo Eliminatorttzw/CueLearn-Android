@@ -43,7 +43,7 @@
 | 发行附件 | 体积 | 说明 | 下载链接 |
 | --- | ---: | --- | --- |
 | `CueLearn-Android-v2.0-LiquidGlass.apk` | 68.66 MB | 独立可安装 Android 签名 APK（iOS 26 亮色 Liquid Glass 版，`com.cuelearn.mobile`） | [点击下载 APK](https://github.com/Eliminatorttzw/CueLearn-Android/releases/download/v2.0.0/CueLearn-Android-v2.0-LiquidGlass.apk) |
-| `cuelearn_demo_context.mp4` | 1.98 MB | 配套英语语境示范短片（导入 App 即可体验点词查词与原句回听） | [下载示范视频](https://github.com/Eliminatorttzw/CueLearn-Android/releases/download/v2.0.0/cuelearn_demo_context.mp4) |
+| `cuelearn_demo_context.mp4` | 896 KB | 配套英语语境示范短片（导入 App 即可体验点词查词与原句回听） | [下载示范视频](https://github.com/Eliminatorttzw/CueLearn-Android/releases/download/v2.0.0/cuelearn_demo_context.mp4) |
 | `cuelearn_demo_context.srt` | 1.4 KB | 示范短片对应中英双语逐句字幕文件 | [下载双语字幕](https://github.com/Eliminatorttzw/CueLearn-Android/releases/download/v2.0.0/cuelearn_demo_context.srt) |
 
 ---
