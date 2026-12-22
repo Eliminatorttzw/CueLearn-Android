@@ -210,16 +210,25 @@ def build_report(
     )
     _add_body(
         doc,
-        "注：以下图 3-1 至图 3-2 为现网已验证的上一版本真机实景基线截图；v3.0 光谱书签 APK 已通过 Expo EAS 云端构建，用户安装后可按配套文档《v3真机与Orange截图采集指南.md》补采新界面四段彩虹环实拍图一键替换。",
-        bold_prefix="截图版本说明：",
+        "下图展示了搭载 v3.0.0 光谱书签 APK 的真实 Android 手机实拍界面，完整呈现深浅双主题四段彩虹学习环（图 3-1、图 3-2）、本地视频双语字幕点词与放大词表（图 3-3）、透明展示双目标模型状态的优先复习词表（图 3-4）以及采用三套独立分母统计的近 7/30 天学习详情与任务核销明细（图 3-5）：",
+        bold_prefix="v3 真机实拍界面：",
     )
     _add_figure_row(
         doc,
         [
-            (evidence_dir / "01_app_home.jpg", "图 3-1 现网基线移动端学习首页与复习入口（v3 升级为“今日”彩虹环四 Tab）"),
-            (evidence_dir / "02_app_player_wordcard.jpg", "图 3-2 本机视频播放、双语逐句字幕点词查词与带时间戳原句收藏（coherent）"),
+            (evidence_dir / "v3_01_today_dark.jpg", "图 3-1 深色主题「今日学习」\n四段彩虹环与 4 Tab 实色底栏"),
+            (evidence_dir / "v3_02_today_light.jpg", "图 3-2 浅色主题「今日学习」\n同结构高对比光谱书签画布"),
+            (evidence_dir / "v3_05_player_wordcard.jpg", "图 3-3 本机视频播放、放大词表\n与实色原句词卡（coherent）"),
         ],
-        each_width_inches=2.6,
+        each_width_inches=1.95,
+    )
+    _add_figure_row(
+        doc,
+        [
+            (evidence_dir / "v3_03_priority_words.jpg", "图 3-4 「优先复习词表」\n透明披露模型 A 现役与模型 B 采集门槛"),
+            (evidence_dir / "v3_04_trends.jpg", "图 3-5 「详情与趋势」\n三套独立分母统计与当日核销明细"),
+        ],
+        each_width_inches=2.55,
     )
 
     _add_body(
@@ -285,13 +294,19 @@ export async function submitV3FirstAnswer(
     )
     _add_body(
         doc,
-        "下图展示了上海阿里云 ECS PocketBase 管理面板（http://8.153.177.51:18080/_/）中 review_rounds 集合的真实实时入库记录（三条记录 r_20261214_173356_015389、r_20261214_173506_0c84ee、r_20261214_173602_795431 与第 3.4 节三分支截图一一对应，owner 字段脱敏）：",
+        "下图展示了上海阿里云 ECS PocketBase 管理面板（http://8.153.177.51:18080/_/）的实时入库证据：图 3-6 左侧清晰可见 v3 增量迁移创建的全部新集合（daily_plan_items_v3、daily_plans_v3、daily_summaries_v3、intervention_logs_v3、learning_events_v3、prediction_snapshots_v3、recheck_anchors_v3、review_attempts_v3），右侧实时记录了 2026-12-22 今日生成的 5 条自适应计划项；图 3-7 展示了历史 review_rounds 集合跨账号审计记录：",
         bold_prefix="数据样例：",
     )
     _add_figure(
         doc,
+        evidence_dir / "v3_09_pb_daily_plan_items.png",
+        "图 3-6 PocketBase v0.40.4 管理面板 daily_plan_items_v3 实时入库与全部 v3 增量集合实景",
+        width_inches=6.1,
+    )
+    _add_figure(
+        doc,
         evidence_dir / "03_pb_review_rounds.png",
-        "图 3-3 PocketBase 管理面板 review_rounds 实时入库记录（与第 3.4 节三组 round_id 严格一致）",
+        "图 3-7 PocketBase 管理面板 review_rounds 跨轮复习审计记录",
         width_inches=6.1,
     )
 
@@ -401,31 +416,43 @@ export async function submitV3FirstAnswer(
     _add_figure(
         doc,
         evidence_dir / "07_orange_workflow.png",
-        "图 3-4 Orange 3.41.0 多视图建模工作流实景（review_risk.ows；v3 另同步交付 review_now.ows 与 retention_24h.ows）",
+        "图 3-8 Orange 3.41.0 现役 18 节点多视图建模工作流实景（review_risk.ows，含 19 维特征、9 学习器与 Platt 校准，0 报错）",
+        width_inches=6.2,
+    )
+    _add_figure(
+        doc,
+        evidence_dir / "v3_10_orange_review_now.jpg",
+        "图 3-9 Orange 3.41.0 v3 目标 A 双评估区工作流实景（ml/v3/review_now.ows：留组 CV + 70/30 时间滚动回测，0 报错）",
+        width_inches=6.2,
+    )
+    _add_figure(
+        doc,
+        evidence_dir / "v3_11_orange_retention_24h.png",
+        "图 3-10 Orange 3.41.0 v3 目标 B 次日 24h 留存预留工作流实景（ml/v3/retention_24h.ows，TEST_ONLY 夹具校验 0 报错）",
         width_inches=6.2,
     )
     _add_figure(
         doc,
         evidence_dir / "08_orange_test_and_score.jpg",
-        "图 3-5 Orange Test and Score 实测窗口（多模型交叉验证与 ROC-AUC 对比矩阵）",
+        "图 3-11 Orange Test and Score 实测窗口（多模型交叉验证与 ROC-AUC 两两统计对比矩阵）",
         width_inches=6.2,
     )
     _add_figure(
         doc,
         assets_dir / "ml_feature_rank.png",
-        "图 3-6 19 维作答前防泄漏特征重要性排序（Orange InfoGain）",
+        "图 3-12 19 维作答前防泄漏特征重要性排序（Orange InfoGain）",
         width_inches=6.0,
     )
     _add_figure(
         doc,
         assets_dir / "ml_roc_comparison.png",
-        "图 3-7 19 维特征多模型按 learner_group 留组交叉验证 ROC 曲线对比（n=85, 5 名学生）",
+        "图 3-13 19 维特征多模型按 learner_group 留组交叉验证 ROC 曲线对比（n=85, 5 名学生）",
         width_inches=5.8,
     )
     _add_figure(
         doc,
         assets_dir / "ml_calibration_confusion.png",
-        "图 3-8 Platt Sigmoid 概率校准可靠性曲线（左）与选定模型留组混淆矩阵（右，TN=41/FP=13/FN=9/TP=22）",
+        "图 3-14 Platt Sigmoid 概率校准可靠性曲线（左）与选定模型留组混淆矩阵（右，TN=41/FP=13/FN=9/TP=22）",
         width_inches=6.2,
     )
 
@@ -490,15 +517,15 @@ export async function submitV3FirstAnswer(
     )
     _add_body(
         doc,
-        "下图展示了线上真实闭环采集的三种实测反馈对比（与图 3-3 PocketBase 管理面板三条记录一一对应）。其中图 3-9 与图 3-10 针对完全相同的单词（coherent），两名学习者均在无提示首答中选对 B，系统仅依据其真实行为特征差异动态切换不同教学策略；在 v3.0 光谱书签客户端中，该反馈进一步扩展为实色高对比 7 级教学卡片并同步推进首页四段彩虹学习环：",
-        bold_prefix="智能反馈展示：",
+        "下图展示了在 v3.0 光谱书签真机上实测采集的完整「专注复习」与 7 级 AI 自适应教学反馈对比：图 3-15 为无提示诊断首答（infer，diag_v2）与答前把握度自评（用于元认知偏差校准，答前严格不泄露词义与解析）；图 3-16 为首答正确且模型 review-risk-v2 评估风险仅 20.4%（< 50%）时，绿色实色反馈卡推送「掌握稳固 · 进入新语境挑战」并自动预约 24 小时后独立复测（ambiguous）；图 3-17 为作答前选择「很有把握」却未命中时，系统精准识别元认知偏差，红色实色反馈卡触发「高自信误判 · 重点辨析易混义项」（pragmatic vs dramatic）并引导回听 00:35 原句：",
+        bold_prefix="智能反馈展示（v3 真机实拍）：",
     )
     _add_figure_row(
         doc,
         [
-            (evidence_dir / "04_ai_high_risk_replay.jpg", "图 3-9 同词首答对 + 高风险\n推荐回听原句巩固"),
-            (evidence_dir / "05_ai_low_risk_transfer.jpg", "图 3-10 同词首答对 + 低风险\n直通新语境迁移挑战"),
-            (evidence_dir / "06_ai_first_wrong.jpg", "图 3-11 首答错误纠错分支\n解析 + 00:05 原句回听"),
+            (evidence_dir / "v3_06_review_prompt.jpg", "图 3-15 无提示首答与答前把握度\n（infer · 答前零泄露）"),
+            (evidence_dir / "v3_07_review_low_risk.jpg", "图 3-16 低风险迁移 + 24h 复测\n（ambiguous · 风险 20.4%）"),
+            (evidence_dir / "v3_08_review_overconfident_wrong.jpg", "图 3-17 高自信误判元认知辨析\n（pragmatic vs dramatic · 00:35）"),
         ],
         each_width_inches=1.95,
     )

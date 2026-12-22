@@ -49,42 +49,59 @@
 
 ---
 
-## 应用界面与实测闭环展示
+## 应用界面与实测闭环展示（v3.0 光谱书签真机实拍）
 
-> 下图展示现网已验证的端—云—AI 实测闭环基线截图；v3.0 光谱书签与四段彩虹环真机截图采集步骤详见 [docs/v3/screenshot-guide.md](docs/v3/screenshot-guide.md)。
+### 1. 深浅双主题「今日学习」四段彩虹学习环
 
-### 1. 学习入口与本地视频双语字幕点词收藏
+首页采用纯实色高对比「光谱书签」设计语言，通过 `react-native-svg` 精确绘制 **复习 / 语境 / 迁移 / 回访** 四段彩虹学习环，并实时联动后端 AI 推荐下一词与每日核销进度：
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/images/01_app_home.jpg" width="260" alt="学习入口基线截图" /><br />
-      <sub><b>图 1</b> · 移动端复习入口与学习进度基线（v3 升级为“今日”四段彩虹环 + 4 Tab 实色底栏）</sub>
+      <img src="docs/images/v3_01_today_dark.jpg" width="250" alt="深色主题今日学习彩虹环" /><br />
+      <sub><b>图 1</b> · 深色主题「今日学习」四段彩虹环、下一步建议（<code>context</code>）与 4 Tab 实色底栏</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/images/02_app_player_wordcard.jpg" width="260" alt="本地视频播放与点词查词抽屉" /><br />
-      <sub><b>图 2</b> · 本机视频播放、双语逐句字幕点词查词与带时间戳原句收藏（<code>coherent</code>）</sub>
+      <img src="docs/images/v3_02_today_light.jpg" width="250" alt="浅色主题今日学习彩虹环" /><br />
+      <sub><b>图 2</b> · 浅色主题「今日学习」同结构四段彩虹环（文本对比度 <code>16.2:1</code>）</sub>
     </td>
   </tr>
 </table>
 
-### 2. AI 实时预测驱动的动态教学反馈（v3 扩展至 7 级策略）
-
-下方左图与中图针对**完全相同的单词（`coherent`）**，两名学习者均在无提示首答中选对答案 `B`；系统仅依据其在 PocketBase 中沉淀的真实行为特征差异，经 Orange 模型实时推理后动态切换截然不同的教学干预：
+### 2. 优先词队列、三套分母趋势统计与本地视频点词收藏
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/images/04_ai_high_risk_replay.jpg" width="215" alt="首答正确但高遗忘风险" /><br />
-      <sub><b>高风险预警分支</b><br />首答正确但 <code>p_error ≥ 0.50</code><br />推荐回听原句巩固并核销琥珀段</sub>
+      <img src="docs/images/v3_03_priority_words.jpg" width="215" alt="优先复习词表" /><br />
+      <sub><b>优先复习词表</b><br />透明展示模型 A（<code>review-risk-v2</code>）<br />与模型 B 采集门槛（≥30 人 / ≥300 条）</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/images/05_ai_low_risk_transfer.jpg" width="215" alt="首答正确且低风险迁移挑战" /><br />
-      <sub><b>低风险迁移分支</b><br />首答正确且 <code>p_error &lt; 0.50</code><br />直通新语境挑战并核销紫罗兰段</sub>
+      <img src="docs/images/v3_04_trends.jpg" width="215" alt="近7天详情与趋势" /><br />
+      <sub><b>详情与趋势</b><br />计划完成 / 独立首答 / 新句迁移 / 次日保持<br />三套分母独立统计 + 核销明细</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/images/06_ai_first_wrong.jpg" width="215" alt="首答错误纠错分支" /><br />
-      <sub><b>首答错误纠错分支</b><br />服务端判分 <code>first_answer_wrong=1</code><br />错因解析 + 00:05 回听 + 24h 复测</sub>
+      <img src="docs/images/v3_05_player_wordcard.jpg" width="215" alt="本地视频与放大词表" /><br />
+      <sub><b>本地视频点词收藏</b><br />双语字幕 +「放大词表」无障碍入口<br />实色词卡一键收藏原句（<code>00:24</code>）</sub>
+    </td>
+  </tr>
+</table>
+
+### 3. 无提示首答与 7 级 AI 自适应教学反馈实拍
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/v3_06_review_prompt.jpg" width="215" alt="无提示首答与答前把握度" /><br />
+      <sub><b>无提示首答 + 把握度校准</b><br /><code>infer (diag_v2)</code> 答前零泄露<br />采集答前自信度用于元认知偏差分析</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/v3_07_review_low_risk.jpg" width="215" alt="低风险迁移与24h复测预约" /><br />
+      <sub><b>低风险迁移挑战分支</b><br /><code>ambiguous</code> 风险 <code>20.4% &lt; 50%</code><br />直通新语境迁移并自动预约 24h 复测</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/v3_08_review_overconfident_wrong.jpg" width="215" alt="高自信误判元认知辨析" /><br />
+      <sub><b>高自信误判 · 易混词辨析分支</b><br />识别“很有把握却答错”元认知偏差<br />推送 <code>pragmatic</code> vs <code>dramatic</code> 辨析与 <code>00:35</code> 回听</sub>
     </td>
   </tr>
 </table>
@@ -124,8 +141,13 @@ flowchart LR
 | `recheck_anchors_v3` / `intervention_logs_v3` / `prediction_snapshots_v3` / `user_preferences_v3` | `anchor_due_at`, `window_start/end`, `reexposed`, `daily_goal`, `theme_mode`, `collect_behavior_consent` | `owner` 隔离；支持隐私采集开关 | 支撑 `[20h, 32h)` 24h 次日复测与个性化设置 |
 
 <p align="center">
+  <img src="docs/images/v3_09_pb_daily_plan_items.png" width="92%" alt="PocketBase v3 daily_plan_items_v3 实时入库记录" /><br />
+  <sub><b>图 3</b> · PocketBase v0.40.4 管理后台 <code>daily_plan_items_v3</code> 实时入库与左侧 9 张 v3 增量集合实景</sub>
+</p>
+
+<p align="center">
   <img src="docs/images/03_pb_review_rounds.png" width="90%" alt="PocketBase review_rounds 实时入库记录" /><br />
-  <sub><b>图 3</b> · PocketBase 管理后台 <code>review_rounds</code> 实时入库记录（与上方三分支真机截屏 <code>round_id</code> 一一对应）</sub>
+  <sub><b>图 4</b> · PocketBase 管理后台 <code>review_rounds</code> 跨轮复习审计记录</sub>
 </p>
 
 ---
@@ -178,9 +200,22 @@ flowchart LR
 </p>
 
 <p align="center">
-  <img src="docs/images/07_orange_workflow.png" width="88%" alt="Orange 可视化建模工作流" /><br />
-  <sub><b>图 7</b> · Orange 3.41.0 可视化建模画布（v3 同步提供 <code>ml/review_risk.ows</code>、<code>ml/v3/review_now.ows</code> 与 <code>ml/v3/retention_24h.ows</code>，均纯相对路径 0 报错打开）</sub>
+  <img src="docs/images/07_orange_workflow.png" width="88%" alt="Orange 现役 18 节点多视图建模工作流" /><br />
+  <sub><b>图 7</b> · Orange 3.41.0 现役 18 节点多视图建模工作流（<code>ml/review_risk.ows</code>，纯相对路径 0 报错）</sub>
 </p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/v3_10_orange_review_now.jpg" width="100%" alt="v3 目标 A 双评估区工作流" /><br />
+      <sub><b>图 8</b> · <code>ml/v3/review_now.ows</code>（GroupCV + 70/30 时间滚动回测双评估区，0 报错）</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/v3_11_orange_retention_24h.png" width="100%" alt="v3 目标 B 次日 24h 留存工作流" /><br />
+      <sub><b>图 9</b> · <code>ml/v3/retention_24h.ows</code>（次日 24h 留存目标预留工作流，0 报错）</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
