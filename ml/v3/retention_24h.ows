@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="CueLearn v3 目标 B（24h 次日保持率 y24）工作流 [TEST_ONLY 接线验证]" description="当前真实数据尚无成熟 y24 标签，本画布使用 TEST_ONLY 小夹具验证节点接线与分组口径；达到 30人/300标签门槛后替换为真实导出 CSV。">
+	<nodes>
+		<node id="0" name="File" position="(70.0, 220.0)" project_name="Orange3" qualified_name="Orange.widgets.data.owfile.OWFile" title="File (TEST_ONLY y24 Fixture)" version="" />
+		<node id="1" name="Select Columns" position="(240.0, 220.0)" project_name="Orange3" qualified_name="Orange.widgets.data.owselectcolumns.OWSelectAttributes" title="Select Columns (Target y24)" version="" />
+		<node id="2" name="Constant" position="(450.0, 120.0)" project_name="Orange3" qualified_name="Orange.widgets.model.owconstant.OWConstant" title="Constant (y24 Baseline)" version="" />
+		<node id="3" name="Naive Bayes" position="(450.0, 220.0)" project_name="Orange3" qualified_name="Orange.widgets.model.ownaivebayes.OWNaiveBayes" title="Naive Bayes" version="" />
+		<node id="4" name="Logistic Regression" position="(450.0, 320.0)" project_name="Orange3" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" title="Logistic Regression" version="" />
+		<node id="5" name="Test and Score" position="(700.0, 220.0)" project_name="Orange3" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" title="Test &amp; Score (GroupCV y24)" version="" />
+		<node id="6" name="Confusion Matrix" position="(940.0, 150.0)" project_name="Orange3" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" title="Confusion Matrix" version="" />
+		<node id="7" name="Calibration Plot" position="(940.0, 290.0)" project_name="Orange3" qualified_name="Orange.widgets.evaluate.owcalibrationplot.OWCalibrationPlot" title="Calibration Plot" version="" />
+	</nodes>
+	<links>
+		<link id="0" enabled="true" source_node_id="0" source_channel="Data" sink_node_id="1" sink_channel="Data" />
+		<link id="1" enabled="true" source_node_id="1" source_channel="Data" sink_node_id="5" sink_channel="Data" />
+		<link id="2" enabled="true" source_node_id="2" source_channel="Learner" sink_node_id="5" sink_channel="Learner" />
+		<link id="3" enabled="true" source_node_id="3" source_channel="Learner" sink_node_id="5" sink_channel="Learner" />
+		<link id="4" enabled="true" source_node_id="4" source_channel="Learner" sink_node_id="5" sink_channel="Learner" />
+		<link id="5" enabled="true" source_node_id="5" source_channel="Evaluation Results" sink_node_id="6" sink_channel="Evaluation Results" />
+		<link id="6" enabled="true" source_node_id="5" source_channel="Evaluation Results" sink_node_id="7" sink_channel="Evaluation Results" />
+	</links>
+	<annotations />
+	<thumbnail />
+	<node_properties>
+		<properties format="pickle" node_id="0">gASV2wAAAAAAAAB9lCiMDHJlY2VudF9wYXRoc5RdlIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFsb2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMLnRlc3Rfb25seV9maXh0dXJlcy9yZXRlbnRpb25fMjRoX1RFU1RfT05MWS5jc3aUjAZwcmVmaXiUjAdiYXNlZGlylIwHcmVscGF0aJRoCYwFdGl0bGWUjACUjAVzaGVldJRoDowLZmlsZV9mb3JtYXSUTnViYYwJdmFyaWFibGVzlF2UdS4=</properties>
+		<properties format="pickle" node_id="1">gASVZAIAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNpZ25vcmVfbmV3X2ZlYXR1cmVzlImME3NhdmVkV2lkZ2V0R2VvbWV0cnmUTowSdXNlX2lucHV0X2ZlYXR1cmVzlImMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UjBVvcmFuZ2V3aWRnZXQuc2V0dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojBFkb21haW5fcm9sZV9oaW50c5R9lCiMEnByaW9yX3Jldmlld19jb3VudJRLAoaUjAlhdHRyaWJ1dGWUSwCGlIwWcHJpb3JfdW5haWRlZF9hY2N1cmFjeZRLAoaUaBRLAYaUjBJhbmNob3JfcmVzcG9uc2VfbXOUSwKGlGgUSwKGlIwVYW5jaG9yX3ByZV9jb25maWRlbmNllEsBhpRoFEsDhpSMFXdvcmRfZGlmZmljdWx0eV9sZXZlbJRLAoaUaBRLBIaUjBdsZWFybmVyX2dsb2JhbF9hY2N1cmFjeZRLAoaUaBRLBYaUjAN5MjSUSwGGlIwFY2xhc3OUSwCGlIwNbGVhcm5lcl9ncm91cJRLAYaUjARtZXRhlEsAhpSMCWFuY2hvcl9pZJRLA4aUaCtLAYaUjAR3b3JklEsDhpRoK0sChpR1Sv7///+GlGgGSwF1jAphdHRyaWJ1dGVzlH2UKGgSSwJoFksCaBlLAmgcSwFoH0sCaCJLAmgpSwFoJUsBdYwFbWV0YXOUfZQoaC1LA2gwSwN1dWJhdS4=</properties>
+		<properties format="pickle" node_id="3">gASVYgAAAAAAAAB9lCiMCmF1dG9fYXBwbHmUiIwSY29udHJvbEFyZWFWaXNpYmxllIiMDGxlYXJuZXJfbmFtZZSMAJSME3NhdmVkV2lkZ2V0R2VvbWV0cnmUTowLX192ZXJzaW9uX1+USwF1Lg==</properties>
+		<properties format="pickle" node_id="4">gASVjwAAAAAAAAB9lCiMB0NfaW5kZXiUS0SMCmF1dG9fYXBwbHmUiIwMY2xhc3Nfd2VpZ2h0lImMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxsZWFybmVyX25hbWWUjACUjAxwZW5hbHR5X3R5cGWUSwGME3NhdmVkV2lkZ2V0R2VvbWV0cnmUTowLX192ZXJzaW9uX1+USwJ1Lg==</properties>
+		<properties format="pickle" node_id="5">gASV6AMAAAAAAAB9lCiMFGNvbXBhcmlzb25fY3JpdGVyaW9ulEsAjBJjb250cm9sQXJlYVZpc2libGWUiIwNY3Zfc3RyYXRpZmllZJSIjAduX2ZvbGRzlEsCjAluX3JlcGVhdHOUSwOMCnJlc2FtcGxpbmeUSwGMBHJvcGWURz+5mZmZmZmajAtzYW1wbGVfc2l6ZZRLCYwTc2F2ZWRXaWRnZXRHZW9tZXRyeZROjBJzaHVmZmxlX3N0cmF0aWZpZWSUiIwIdXNlX3JvcGWUiYwLc2NvcmVfdGFibGWUfZSMEHNob3dfc2NvcmVfaGludHOUfZQojAZNb2RlbF+UiIwGVHJhaW5flImMBVRlc3RflImMAkNBlIiMF1ByZWNpc2lvblJlY2FsbEZTdXBwb3J0lIiMC1RhcmdldFNjb3JllIiMCVByZWNpc2lvbpSIjAZSZWNhbGyUiIwCRjGUiIwDQVVDlIiMB0xvZ0xvc3OUiYwLU3BlY2lmaWNpdHmUiYwXTWF0dGhld3NDb3JyQ29lZmZpY2llbnSUiIwDTVNFlIiMBFJNU0WUiIwDTUFFlIiMBE1BUEWUiIwFU01BUEWUiIwCUjKUiIwGQ1ZSTVNFlImMD0NsdXN0ZXJpbmdTY29yZZSIjApTaWxob3VldHRllIiMF0FkanVzdGVkTXV0dWFsSW5mb1Njb3JllIh1c4wLX192ZXJzaW9uX1+USwSMEGNvbnRleHRfc2V0dGluZ3OUXZSMFW9yYW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRleHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMD2NsYXNzX3NlbGVjdGlvbpSMIShOb25lLCBzaG93IGF2ZXJhZ2Ugb3ZlciBjbGFzc2VzKZRK/////4aUjAxmb2xkX2ZlYXR1cmWUjA1sZWFybmVyX2dyb3VwlEtlhpSMFWZvbGRfZmVhdHVyZV9zZWxlY3RlZJSJSv7///+GlGgMfZRoJ0sEdYwKYXR0cmlidXRlc5QojBJwcmlvcl9yZXZpZXdfY291bnSUSwKGlIwWcHJpb3JfdW5haWRlZF9hY2N1cmFjeZRLAoaUjBJhbmNob3JfcmVzcG9uc2VfbXOUSwKGlIwVYW5jaG9yX3ByZV9jb25maWRlbmNllEsBhpSMFXdvcmRfZGlmZmljdWx0eV9sZXZlbJRLAoaUjBdsZWFybmVyX2dsb2JhbF9hY2N1cmFjeZRLAoaUdJSMBW1ldGFzlGg1SwGGlIwJYW5jaG9yX2lklEsDhpSMBHdvcmSUSwOGlIeUjApjbGFzc192YXJzlIwDeTI0lEsBhpSFlHViYXUu</properties>
+		<properties format="pickle" node_id="7">gASVzgAAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAtkaXNwbGF5X3J1Z5SIjAtmb2xkX2N1cnZlc5SJjBJvdXRwdXRfY2FsaWJyYXRpb26USwCME3NhdmVkV2lkZ2V0R2VvbWV0cnmUTowFc2NvcmWUSwCMCXRocmVzaG9sZJRHP+AAAAAAAACMD3Zpc3VhbF9zZXR0aW5nc5R9lIwLX192ZXJzaW9uX1+USwGMEGNvbnRleHRfc2V0dGluZ3OUXZR1Lg==</properties>
+	</node_properties>
+</scheme>

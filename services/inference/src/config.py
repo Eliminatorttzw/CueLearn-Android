@@ -18,6 +18,9 @@ class InferenceSettings:
     model_meta_path: Path | None
     default_threshold: float = 0.5
     http_timeout_seconds: float = 10.0
+    enable_v3_ring: bool = True
+    enable_v3_policy: bool = True
+    allow_test_overrides: bool = False
 
     @classmethod
     def from_env(cls) -> InferenceSettings:
@@ -40,6 +43,9 @@ class InferenceSettings:
         if not (0.0 < threshold < 1.0):
             raise ValueError(f"RISK_THRESHOLD 必须在 (0, 1) 之间，当前值：{threshold}")
 
+        enable_v3_ring = os.environ.get("ENABLE_V3_RING", "1").strip().lower() not in ("0", "false", "no")
+        enable_v3_policy = os.environ.get("ENABLE_V3_POLICY", "1").strip().lower() not in ("0", "false", "no")
+
         return cls(
             pb_url=pb_url,
             pb_admin_email=pb_admin_email,
@@ -47,4 +53,7 @@ class InferenceSettings:
             model_pkcls_path=model_path,
             model_meta_path=meta_path,
             default_threshold=threshold,
+            enable_v3_ring=enable_v3_ring,
+            enable_v3_policy=enable_v3_policy,
+            allow_test_overrides=False,
         )

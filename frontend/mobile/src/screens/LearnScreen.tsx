@@ -1,23 +1,14 @@
-/** 学习首页（Apple iOS 26 亮色 Liquid Glass 风格：通透大标题、玻璃听学头卡与分组资料列表）。 */
+/** 「学习」本地视频库与导入页面（实色分区，支持视频+字幕顺序导入、失效检测与重新关联）。 */
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { GlassButton, GlassCard, GlassPill } from '../components/LiquidGlass';
-import { persistPickedVideo } from '../services/storage';
-import { COLORS, RADIUS } from '../theme/colors';
+import { ActionButton, EmptyStateBox, SectionHeader, SurfaceCard } from '../components/AppScaffold';
+import { isLocalFileAvailable, persistPickedVideo, persistSubtitleForMedia } from '../services/storage';
+import { SPACING, useAppTheme } from '../theme/tokens';
 import type { LocalMediaEntry } from '../types/models';
-import { formatSeconds } from '../utils/subtitleParser';
+import { formatSeconds, parseSubtitleText } from '../utils/subtitleParser';
 
 interface Props {
   userId: string;
@@ -28,8 +19,6 @@ interface Props {
   onGoToVocab: () => void;
 }
 
-const WAVE_BARS = [10, 20, 30, 16, 26, 36, 22, 14, 28, 38, 22, 16, 32, 24, 16, 28, 18, 12, 24, 30, 18, 12];
-
 export function LearnScreen({
   userId,
   mediaList,
@@ -38,10 +27,10 @@ export function LearnScreen({
   onOpenPlayer,
   onGoToVocab,
 }: Props) {
+  const { palette } = useAppTheme();
   const [importing, setImporting] = useState(false);
   const latestMedia = mediaList[0] ?? null;
 
-  /** 使用系统文件选择器导入手机本地 MP4 视频并复制到应用持久目录。 */
   const handleImportVideo = async () => {
     setImporting(true);
     try {
@@ -50,9 +39,7 @@ export function LearnScreen({
         copyToCacheDirectory: true,
         multiple: false,
       });
-      if (result.canceled || !result.assets?.length) {
-        return;
-      }
+      if (result.canceled || !result.assets?.length) return;
       const asset = result.assets[0];
       const entry = await persistPickedVideo(userId, asset.uri, asset.name, asset.size);
       onMediaImported(entry);
@@ -64,324 +51,180 @@ export function LearnScreen({
     }
   };
 
+  const handleAttachSubtitle = async (entry: LocalMediaEntry) => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: ['*/*'],
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      if (res.canceled || !res.assets?.length) return;
+      const asset = res.assets[0];
+      const saved = await persistSubtitleForMedia(userId, entry.mediaKey, asset.uri, asset.name);
+      const parsed = parseSubtitleText(saved.subtitleText);
+      if (parsed.length === 0) {
+        Alert.alert('字幕解析为空', '请选择 UTF-8 编码的标准 .srt 或 .vtt 字幕文件');
+        return;
+      }
+      onMediaImported({ ...entry, subtitleUri: saved.subtitleUri, subtitleHash: saved.subtitleHash });
+      Alert.alert('字幕已关联', `已匹配 ${parsed.length} 句双语字幕，点击视频即可进入学习。`);
+    } catch (err) {
+      Alert.alert('关联字幕失败', err instanceof Error ? err.message : '请重试');
+    }
+  };
+
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      {/* iOS Large Title 顶栏 + 玻璃胶囊导入按钮 */}
-      <View style={styles.headerRow}>
+    <ScrollView
+      style={[styles.root, { backgroundColor: palette.bg }]}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.topRow}>
         <View>
-          <Text style={styles.headerEyebrow}>CUELEARN</Text>
-          <Text style={styles.pageTitle}>学习</Text>
+          <Text style={[styles.eyebrow, { color: palette.primary }]}>LOCAL MEDIA</Text>
+          <Text style={[styles.pageTitle, { color: palette.textPrimary }]}>学习</Text>
         </View>
-        <Pressable
-          style={({ pressed }) => [styles.importPill, pressed && { opacity: 0.8 }]}
+        <ActionButton
+          title="导入视频"
+          icon="add-circle-outline"
+          compact
+          loading={importing}
           onPress={handleImportVideo}
-          disabled={importing}
-        >
-          {importing ? (
-            <ActivityIndicator size="small" color={COLORS.systemBlue} />
-          ) : (
-            <>
-              <Ionicons name="add-circle" size={18} color={COLORS.systemBlue} />
-              <Text style={styles.importPillText}>导入视频</Text>
-            </>
-          )}
-        </Pressable>
+        />
       </View>
 
-      {/* 继续学习：液态玻璃听学主卡 */}
-      <Text style={styles.sectionLabel}>继续学习</Text>
-      <GlassCard variant="elevated" radius={28} contentStyle={styles.heroCardContent}>
-        <LinearGradient
-          colors={['rgba(0, 136, 255, 0.14)', 'rgba(88, 86, 214, 0.10)', 'rgba(50, 173, 230, 0.12)']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.heroStage}
-        >
-          <View style={styles.heroStageTop}>
-            <GlassPill label="LISTENING · IN CONTEXT" tone="blue" />
-            {latestMedia?.subtitleUri ? <GlassPill label="已关联字幕" tone="green" /> : null}
-          </View>
-
-          <Text style={styles.heroHeadline} numberOfLines={2}>
-            {latestMedia ? latestMedia.title : 'In context.'}
-          </Text>
-
-          <View style={styles.waveRow}>
-            {WAVE_BARS.map((h, i) => (
-              <LinearGradient
-                key={i}
-                colors={
-                  i < 11
-                    ? ['#38B6FF', COLORS.systemBlue]
-                    : ['rgba(0, 136, 255, 0.25)', 'rgba(88, 86, 214, 0.18)']
-                }
-                style={[styles.waveBar, { height: h }]}
-              />
-            ))}
-          </View>
-        </LinearGradient>
-
-        {latestMedia ? (
-          <View style={styles.continueFooter}>
-            <Text style={styles.mediaMeta}>
-              本机视频 · 已学到 {formatSeconds(latestMedia.lastPositionSeconds)}
-              {latestMedia.durationSeconds > 0
-                ? ` / ${formatSeconds(latestMedia.durationSeconds)}`
-                : ''}
+      {/* 最近播放 */}
+      <SectionHeader title="继续播放" />
+      {latestMedia ? (
+        <SurfaceCard style={{ gap: 12 }}>
+          <View style={styles.heroTop}>
+            <View style={[styles.badge, { backgroundColor: palette.primarySoftBg, borderColor: palette.primaryBorder }]}>
+              <Text style={{ color: palette.primary, fontSize: 12, fontWeight: '700' }}>
+                {latestMedia.subtitleUri ? '已配双语字幕' : '待关联字幕'}
+              </Text>
+            </View>
+            <Text style={{ color: palette.textSecondary, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>
+              {formatSeconds(latestMedia.lastPositionSeconds)}
+              {latestMedia.durationSeconds > 0 ? ` / ${formatSeconds(latestMedia.durationSeconds)}` : ''}
             </Text>
-            <GlassButton
+          </View>
+          <Text style={[styles.heroTitle, { color: palette.textPrimary }]} numberOfLines={2}>
+            {latestMedia.title}
+          </Text>
+          {!isLocalFileAvailable(latestMedia.videoUri) ? (
+            <Text style={{ color: palette.danger, fontSize: 13 }}>
+              本机媒体文件已移动或清理，请点击右上角「导入视频」重新关联。
+            </Text>
+          ) : null}
+          <View style={styles.heroActions}>
+            <ActionButton
               title="继续播放"
               icon="play"
+              style={{ flex: 1 }}
               onPress={() => onOpenPlayer(latestMedia)}
             />
-          </View>
-        ) : (
-          <View style={styles.continueFooter}>
-            <Text style={styles.mediaMeta}>
-              导入手机里的英语 MP4 与 SRT 字幕，视频留存本机播放，生词与复习行为实时同步云端。
-            </Text>
-            <GlassButton
-              title="导入本地视频"
-              icon="folder-open"
-              onPress={handleImportVideo}
-              loading={importing}
+            <ActionButton
+              title={latestMedia.subtitleUri ? '换字幕' : '配字幕'}
+              variant="secondary"
+              icon="document-text-outline"
+              onPress={() => handleAttachSubtitle(latestMedia)}
             />
           </View>
-        )}
-      </GlassCard>
+        </SurfaceCard>
+      ) : (
+        <EmptyStateBox
+          icon="film-outline"
+          title="尚未导入本地视频"
+          description="选择手机中的英语 MP4 与 SRT 字幕（如 cuelearn_demo_context.mp4）。视频留在本机播放，不消耗云端流量。"
+          actionTitle="导入第一个视频"
+          onAction={handleImportVideo}
+        />
+      )}
 
-      {/* 今日复习：通透浅蓝液态玻璃入口卡 */}
-      <Text style={styles.sectionLabel}>今日复习</Text>
-      <Pressable onPress={onGoToVocab} style={({ pressed }) => [pressed && { opacity: 0.9 }]}>
-        <GlassCard variant="tintedBlue" radius={24} contentStyle={styles.reviewRow}>
-          <View style={styles.reviewBadgeCircle}>
-            <Text style={styles.reviewCount}>{String(vocabCount).padStart(2, '0')}</Text>
+      {/* 词本直达入口（保留旧版学习页快捷复习入口） */}
+      <Pressable onPress={onGoToVocab} accessibilityRole="button" accessibilityLabel={`前往词本，共 ${vocabCount} 个词`}>
+        <SurfaceCard style={styles.vocabBanner}>
+          <View style={[styles.vocabNumBox, { backgroundColor: palette.primarySoftBg, borderColor: palette.primaryBorder }]}>
+            <Text style={[styles.vocabNum, { color: palette.primary }]}>{String(vocabCount).padStart(2, '0')}</Text>
           </View>
-          <View style={{ flex: 1, gap: 3 }}>
-            <Text style={styles.reviewTitle}>个词可开始自适应复习</Text>
-            <Text style={styles.reviewSub}>无提示首答 · AI 预测遗忘风险并动态推题</Text>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ color: palette.textPrimary, fontSize: 16, fontWeight: '700' }}>词本与语境复习</Text>
+            <Text style={{ color: palette.textSecondary, fontSize: 13 }}>查看全部收藏原句或自选词条开始复习</Text>
           </View>
-          <View style={styles.chevronGlass}>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.systemBlue} />
-          </View>
-        </GlassCard>
+          <Ionicons name="chevron-forward" size={18} color={palette.textMuted} />
+        </SurfaceCard>
       </Pressable>
 
-      {/* 最近的资料：iOS 分组玻璃列表 */}
-      <Text style={styles.sectionLabel}>最近的资料</Text>
+      {/* 视频资料列表 */}
+      <SectionHeader title={`全部本机资料 (${mediaList.length})`} />
       {mediaList.length === 0 ? (
-        <GlassCard variant="regular" radius={22}>
-          <Text style={styles.emptyText}>
-            导入演示短片 cuelearn_demo_context.mp4 后将自动收纳于此。
-          </Text>
-        </GlassCard>
+        <SurfaceCard>
+          <Text style={{ color: palette.textSecondary, fontSize: 14 }}>导入后的视频将按最近使用顺序保存在这里。</Text>
+        </SurfaceCard>
       ) : (
-        <GlassCard variant="regular" radius={24} contentStyle={{ padding: 6 }}>
-          {mediaList.map((item, idx) => (
-            <Pressable
-              key={item.mediaKey}
-              style={({ pressed }) => [
-                styles.mediaListRow,
-                idx > 0 && styles.rowDivider,
-                pressed && styles.rowPressed,
-              ]}
-              onPress={() => onOpenPlayer(item)}
-            >
-              <LinearGradient
-                colors={['#42B4FF', COLORS.systemBlue]}
-                style={styles.mediaThumb}
+        <SurfaceCard padded={false}>
+          {mediaList.map((item, idx) => {
+            const exists = isLocalFileAvailable(item.videoUri);
+            return (
+              <Pressable
+                key={item.mediaKey}
+                onPress={() => onOpenPlayer(item)}
+                style={({ pressed }) => [
+                  styles.mediaRow,
+                  idx > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.divider },
+                  pressed && { opacity: 0.78 },
+                ]}
               >
-                <Ionicons name="play" size={18} color={COLORS.white} />
-              </LinearGradient>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.rowTitle} numberOfLines={1}>
-                  {item.title}
-                </Text>
-                <Text style={styles.rowSub}>
-                  本机可播放 · {item.subtitleUri ? '已配字幕' : '进入后可导入 SRT'}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={COLORS.labelTertiary} />
-            </Pressable>
-          ))}
-        </GlassCard>
+                <View style={[styles.thumb, { backgroundColor: palette.surfaceElevated }]}>
+                  <Ionicons name={exists ? 'play' : 'warning-outline'} size={18} color={exists ? palette.primary : palette.danger} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ color: palette.textPrimary, fontSize: 15.5, fontWeight: '700' }} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text style={{ color: exists ? palette.textSecondary : palette.danger, fontSize: 12.5 }}>
+                    {exists
+                      ? `${item.subtitleUri ? '已配字幕' : '未配字幕'} · 上次看到 ${formatSeconds(item.lastPositionSeconds)}`
+                      : '本机文件缺失，点击重新导入恢复'}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={palette.textMuted} />
+              </Pressable>
+            );
+          })}
+        </SurfaceCard>
       )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 110,
-    gap: 14,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    marginBottom: 4,
-  },
-  headerEyebrow: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.systemBlue,
-    letterSpacing: 1.2,
-  },
-  pageTitle: {
-    fontSize: 34,
-    fontWeight: '800',
-    color: COLORS.labelPrimary,
-    letterSpacing: -0.8,
-  },
-  importPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(255,255,255,0.82)',
+  root: { flex: 1 },
+  content: { paddingHorizontal: SPACING.page, paddingTop: 14, paddingBottom: 28, gap: 18 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  eyebrow: { fontSize: 11.5, fontWeight: '700', letterSpacing: 1 },
+  pageTitle: { fontSize: 28, fontWeight: '800', letterSpacing: -0.6, marginTop: 2 },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1 },
+  heroTitle: { fontSize: 22, fontWeight: '800' },
+  heroActions: { flexDirection: 'row', gap: 10 },
+  vocabBanner: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  vocabNumBox: {
+    width: 50,
+    height: 50,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.95)',
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  importPillText: {
-    color: COLORS.systemBlue,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  sectionLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.labelSecondary,
-    paddingLeft: 4,
-    marginTop: 4,
-  },
-  heroCardContent: {
-    padding: 14,
-    gap: 14,
-  },
-  heroStage: {
-    borderRadius: 20,
-    padding: 18,
-    gap: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.75)',
-  },
-  heroStageTop: {
+  vocabNum: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  mediaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  heroHeadline: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: COLORS.labelPrimary,
-    letterSpacing: -0.6,
-  },
-  waveRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: 40,
-  },
-  waveBar: {
-    width: 4.5,
-    borderRadius: 4,
-  },
-  continueFooter: {
-    paddingHorizontal: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    minHeight: 64,
     gap: 12,
   },
-  mediaMeta: {
-    fontSize: 13,
-    color: COLORS.labelSecondary,
-    lineHeight: 20,
-  },
-  reviewRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 16,
-  },
-  reviewBadgeCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.86)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.96)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  reviewCount: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: COLORS.systemBlue,
-    fontVariant: ['tabular-nums'],
-  },
-  reviewTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: COLORS.labelPrimary,
-  },
-  reviewSub: {
-    fontSize: 12.5,
-    color: COLORS.labelSecondary,
-  },
-  chevronGlass: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.78)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyText: {
-    color: COLORS.labelSecondary,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  mediaListRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    borderRadius: 18,
-  },
-  rowDivider: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: COLORS.separator,
-  },
-  rowPressed: {
-    backgroundColor: 'rgba(0, 136, 255, 0.06)',
-  },
-  mediaThumb: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowTitle: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    color: COLORS.labelPrimary,
-  },
-  rowSub: {
-    fontSize: 12.5,
-    color: COLORS.labelSecondary,
-  },
+  thumb: { width: 42, height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

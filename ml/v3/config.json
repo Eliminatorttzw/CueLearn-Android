@@ -1,0 +1,30 @@
+{
+  "schema_version": 3,
+  "random_seed": 42,
+  "data_source": "REAL_TRIAL_DATA",
+  "input_csv": "../data/real_learning_data.csv",
+  "temporal_split_ratio": 0.70,
+  "target_now": {
+    "target_column": "first_answer_wrong",
+    "positive_class": "1",
+    "baseline_model_version": "review-risk-v2",
+    "baseline_pkcls": "../review_model.pkcls",
+    "promotion_gate": {
+      "require_both_brier_not_worse": true,
+      "min_brier_improvement_either": 0.01,
+      "max_recall_drop": 0.03
+    }
+  },
+  "target_retention_24h": {
+    "target_column": "y24",
+    "positive_class": "1",
+    "activation_gate": {
+      "min_learners": 30,
+      "min_valid_mature_labels": 300,
+      "min_positive_labels": 50,
+      "min_negative_labels": 50,
+      "max_bin_calibration_error": 0.10,
+      "min_samples_per_display_bin": 30
+    }
+  }
+}

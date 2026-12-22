@@ -1,29 +1,41 @@
-/** 本地安全凭据与持久化媒体库存储封装（视频与字幕始终保留在手机本地）。 */
+/** 本地安全凭据、持久化媒体库、按账号隔离的快照缓存与待同步队列（兼容 v1/v2 旧本地数据）。 */
 import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 
-import type { AuthSession, LocalMediaEntry } from '../types/models';
+import type { ThemePreference } from '../theme/tokens';
+import type { AuthSession, LocalMediaEntry, SummaryResponseV3 } from '../types/models';
 
 const KEY_SESSION = 'cuelearn_auth_session_v1';
 const KEY_BASE_URL = 'cuelearn_api_base_url_v1';
+const KEY_THEME_PREF = 'cuelearn_theme_pref_v3';
+const KEY_REDUCED_MOTION = 'cuelearn_reduced_motion_v3';
+
 export const DEFAULT_API_BASE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL || 'http://8.153.177.51:18080';
 
-/** 返回应用持久文档目录下的媒体子目录，不存在时自动创建。 */
 function ensureMediaDir(): Directory {
   const dir = new Directory(Paths.document, 'cuelearn-media');
   dir.create({ intermediates: true, idempotent: true });
   return dir;
 }
 
-/** 按登录账号隔离本地媒体库索引文件路径。 */
-function getLibraryIndexFile(userId: string): File {
-  const safeId = userId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'anon';
-  return new File(ensureMediaDir(), `library_${safeId}.json`);
+function getSafeUserId(userId: string): string {
+  return userId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'anon';
 }
 
-/** 读取安全存储中的登录会话。 */
+function getLibraryIndexFile(userId: string): File {
+  return new File(ensureMediaDir(), `library_${getSafeUserId(userId)}.json`);
+}
+
+function getSummaryCacheFile(userId: string): File {
+  return new File(ensureMediaDir(), `summary_cache_${getSafeUserId(userId)}.json`);
+}
+
+function getPendingQueueFile(userId: string): File {
+  return new File(ensureMediaDir(), `pending_events_${getSafeUserId(userId)}.json`);
+}
+
 export async function loadSession(): Promise<AuthSession | null> {
   const raw = await SecureStore.getItemAsync(KEY_SESSION);
   if (!raw) return null;
@@ -34,30 +46,43 @@ export async function loadSession(): Promise<AuthSession | null> {
   }
 }
 
-/** 持久化登录会话。 */
 export async function saveSession(session: AuthSession): Promise<void> {
   await SecureStore.setItemAsync(KEY_SESSION, JSON.stringify(session));
 }
 
-/** 退出登录时清除安全存储中的会话。 */
 export async function clearSession(): Promise<void> {
   await SecureStore.deleteItemAsync(KEY_SESSION);
 }
 
-/** 读取云端服务入口地址（默认指向上海 ECS 统一端口 18080）。 */
 export async function loadApiBaseUrl(): Promise<string> {
   const saved = await SecureStore.getItemAsync(KEY_BASE_URL);
   return saved && saved.trim() ? saved.trim().replace(/\/+$/, '') : DEFAULT_API_BASE_URL;
 }
 
-/** 保存自定义服务入口地址。 */
 export async function saveApiBaseUrl(url: string): Promise<string> {
   const cleaned = url.trim().replace(/\/+$/, '');
   await SecureStore.setItemAsync(KEY_BASE_URL, cleaned);
   return cleaned;
 }
 
-/** 读取当前账号在手机本地已导入的视频资料列表。 */
+export async function loadThemePreference(): Promise<ThemePreference> {
+  const val = await SecureStore.getItemAsync(KEY_THEME_PREF);
+  return val === 'dark' || val === 'light' || val === 'system' ? val : 'system';
+}
+
+export async function saveThemePreference(pref: ThemePreference): Promise<void> {
+  await SecureStore.setItemAsync(KEY_THEME_PREF, pref);
+}
+
+export async function loadReducedMotionPref(): Promise<boolean> {
+  return (await SecureStore.getItemAsync(KEY_REDUCED_MOTION)) === '1';
+}
+
+export async function saveReducedMotionPref(val: boolean): Promise<void> {
+  await SecureStore.setItemAsync(KEY_REDUCED_MOTION, val ? '1' : '0');
+}
+
+/** 读取当前账号在手机本地已导入的视频资料列表（兼容 v1/v2 升级保留）。 */
 export async function loadLocalMediaList(userId: string): Promise<LocalMediaEntry[]> {
   const indexFile = getLibraryIndexFile(userId);
   if (!indexFile.exists) return [];
@@ -70,13 +95,41 @@ export async function loadLocalMediaList(userId: string): Promise<LocalMediaEntr
   }
 }
 
-/** 保存当前账号的本地视频资料列表。 */
 export async function saveLocalMediaList(userId: string, list: LocalMediaEntry[]): Promise<void> {
   const indexFile = getLibraryIndexFile(userId);
   indexFile.write(JSON.stringify(list, null, 2));
 }
 
-/** 将系统文件选择器选中的视频复制到应用持久目录，确保重启 App 后仍可稳定播放。 */
+/** 按账号缓存最近一次成功获取的今日汇总（断网时显示离线提示，切号严格隔离）。 */
+export async function saveCachedSummary(userId: string, summary: SummaryResponseV3): Promise<void> {
+  try {
+    const f = getSummaryCacheFile(userId);
+    f.write(JSON.stringify(summary));
+  } catch {
+    // 忽略缓存写入异常
+  }
+}
+
+export async function loadCachedSummary(userId: string): Promise<SummaryResponseV3 | null> {
+  try {
+    const f = getSummaryCacheFile(userId);
+    if (!f.exists) return null;
+    return JSON.parse(await f.text()) as SummaryResponseV3;
+  } catch {
+    return null;
+  }
+}
+
+/** 退出登录时清理当前账号的待同步队列（绝不串号重放，同时保留用户本地已导入视频）。 */
+export async function clearUserVolatileCache(userId: string): Promise<void> {
+  try {
+    const qf = getPendingQueueFile(userId);
+    if (qf.exists) qf.delete();
+  } catch {
+    // 忽略清理异常
+  }
+}
+
 export async function persistPickedVideo(
   userId: string,
   sourceUri: string,
@@ -115,7 +168,6 @@ export async function persistPickedVideo(
   return entry;
 }
 
-/** 将选中的 SRT/VTT 字幕文件持久化关联到指定视频，返回字幕文本与哈希。 */
 export async function persistSubtitleForMedia(
   userId: string,
   mediaKey: string,
@@ -146,7 +198,6 @@ export async function persistSubtitleForMedia(
   return { subtitleUri: destFile.uri, subtitleText, subtitleHash };
 }
 
-/** 读取已持久化的本地字幕文本。 */
 export async function readLocalSubtitleText(subtitleUri?: string): Promise<string> {
   if (!subtitleUri) return '';
   const f = new File(subtitleUri);
@@ -154,7 +205,6 @@ export async function readLocalSubtitleText(subtitleUri?: string): Promise<strin
   return await f.text();
 }
 
-/** 更新某本地视频的最近播放进度与总时长。 */
 export async function updateMediaProgress(
   userId: string,
   mediaKey: string,
@@ -172,4 +222,14 @@ export async function updateMediaProgress(
       : item
   );
   await saveLocalMediaList(userId, next);
+}
+
+/** 检查本机视频文件是否仍存在（用于媒体失效提醒与一键重新关联）。 */
+export function isLocalFileAvailable(uri?: string): boolean {
+  if (!uri) return false;
+  try {
+    return new File(uri).exists;
+  } catch {
+    return false;
+  }
 }

@@ -1,8 +1,8 @@
-"""基于老师提供的 Word 报告模板生成 CueLearn 期末项目设计报告（v2 深度模型与 Liquid Glass 完整图文版 .docx）。
+"""基于老师提供的 Word 报告模板生成 CueLearn 期末项目设计报告（v3 光谱书签 × 四段彩虹环 × 双目标 Orange 评估完整图文版 .docx）。
 
 严格保留老师模板全部原有标题结构（1、2、3、3.1-3.4、4）；
-自动嵌入系统架构图、新版 Liquid Glass 真机截图、PocketBase 实时数据截图以及 19 维多模型留组评估 300 DPI 高清图表，
-绝不包含任何模拟指标或待填占位符。
+自动嵌入系统架构图、实测真机截图、PocketBase 实时数据截图以及 19 维多模型留组评估 300 DPI 高清图表，
+并完整纳入 v3 光谱书签 UI、四段彩虹学习环、7 级自适应教学、56 题库、9 张 PocketBase 增量集合及双目标（A/B）严谨建模对比。
 """
 
 from __future__ import annotations
@@ -129,13 +129,26 @@ def build_report(
     assets_dir: Path,
     real_eval_json: Path,
     evidence_dir: Path,
+    v3_now_manifest: Path | None = None,
+    v3_ret_manifest: Path | None = None,
 ) -> Path:
-    """按老师模板结构构建图文完整的最终项目设计报告 DOCX。"""
+    """按老师模板结构构建图文完整的 CueLearn v3 最终项目设计报告 DOCX。"""
     if not real_eval_json.exists():
         raise FileNotFoundError(f"缺少真实评估结果文件：{real_eval_json}")
     eval_data: dict[str, Any] = json.loads(real_eval_json.read_text(encoding="utf-8"))
     if eval_data.get("data_source") != "REAL_TRIAL_DATA":
         raise ValueError("拒绝将非 REAL_TRIAL_DATA 的模拟评估结果写入正式报告！")
+
+    now_meta: dict[str, Any] = (
+        json.loads(v3_now_manifest.read_text(encoding="utf-8"))
+        if v3_now_manifest and v3_now_manifest.exists()
+        else {}
+    )
+    ret_meta: dict[str, Any] = (
+        json.loads(v3_ret_manifest.read_text(encoding="utf-8"))
+        if v3_ret_manifest and v3_ret_manifest.exists()
+        else {}
+    )
 
     best_name = str(eval_data["selected_learner"])
     best_m = eval_data["cv_metrics"][best_name]
@@ -151,14 +164,17 @@ def build_report(
     # 封面 / 标题区（保留老师模板字段，未知个人信息明确留空）
     title = doc.add_heading("CueLearn：基于学习行为预测的英语视频词汇自适应复习 App", level=0)
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    meta = doc.add_paragraph("课程名称：人工智能教育应用\n学生姓名：________　学号：________　专业：________")
+    meta = doc.add_paragraph(
+        "（v3.0 光谱书签 × 四段彩虹学习环 × 双目标 Orange3 自适应闭环版）\n"
+        "课程名称：人工智能教育应用\n学生姓名：________　学号：________　专业：________"
+    )
     meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
     # ==================== 1. 项目背景与需求分析 ====================
     doc.add_heading("1. 项目背景与需求分析", level=1)
     _add_body(
         doc,
-        "许多大学生习惯通过观看英语短视频练习听力与积累词汇，但在真实学习中普遍存在“原句能认出、换句就卡壳”的迁移困境：学生在熟悉的视频字幕语境里觉得自己“记得”，一旦脱离原句面对新语境题目仍容易答错；仅凭收藏数量或主观“记得/模糊”自评，既难以及时发现隐性遗忘风险，也无法决定下一步该回听原句巩固还是直接挑战新题。",
+        "许多大学生习惯通过观看英语短视频练习听力与积累词汇，但在真实学习中普遍面临两大痛点：（1）“原句能认出、换句就卡壳”的迁移困境——学生在熟悉字幕语境里误以为自己掌握，脱离原句面对新题却频繁出错；（2）“只知总数、不知今日复习重心”的计划盲区——传统词本只罗列生词和静态记忆曲线，既无法直观反映今天该优先复习哪些高风险词、该回听原句还是做新语境迁移，也缺乏次日真实留存的客观验证。",
         bold_prefix="教育痛点：",
     )
     _add_body(
@@ -168,7 +184,7 @@ def build_report(
     )
     _add_body(
         doc,
-        "CueLearn 在不上传学生本机视频文件的前提下，实时采集用户在视频字幕中的查词、原句回听、停留时长以及跨轮无提示首答与三档自评行为，上传至云端 PocketBase。当学生对某词点击“开始复习”时，后端冻结该轮开始前的 19 维深度教育行为特征（涵盖基础复习交互、艾宾浩斯遗忘保持率、元认知自评偏差与学习者跨词动态画像），调用由 Orange 训练并经 Platt Sigmoid 概率校准的机器学习模型（review-risk-v2 .pkcls）实时预测本轮无提示新语境首答的出错风险概率 p_error；待学生独立完成首答后，App 依据服务端判分结果与模型预测动态切换教学支持——首答错误则给出错因解析并引导回听巩固；首答正确但出错风险较高时，主动推荐“回听原句并巩固”；首答正确且风险较低时，直接推送“新语境迁移挑战”，形成完整的“数据采集—行为建模—在线推理—个性化干预”智能教育闭环。",
+        "CueLearn v3 在“视频留本地、结构化行为上云”的基础上，构建了“今日自适应四段彩虹环 + 无提示首答 + 7 级 AI 教学策略 + 24h 次日留存复测”完整教育闭环。当学习者打开「今日」主屏时，后端依据 PocketBase 中沉淀的 19 维作答前行为特征（覆盖基础复习衰减、艾宾浩斯估计保持率、元认知自评偏差与学习者跨词能力画像），实时调用由 Orange3 3.41.0 训练并经 Platt Sigmoid 校准的机器学习模型（review-risk-v2 .pkcls）预测待复习词的瞬时出错风险 p_error，自动生成四段固定色谱的今日学习环（① 蓝色-语境输入 / ② 青绿-无提示诊断 / ③ 琥珀-原句加固 / ④ 紫罗兰-迁移与复测）。每轮无提示首答提交后，后端根据服务端客观判分、是否看过提示、24h 复测窗口与模型校准风险触发 7 级教学动作，并自动核销今日学习环与生成次日 24h 复测锚点。",
         bold_prefix="智能功能描述：",
     )
 
@@ -178,7 +194,7 @@ def build_report(
 
     _add_body(
         doc,
-        "系统由三部分协同构成：（1）Android 客户端采用 React Native + Expo 构建，完整视频与字幕文件保存在手机应用私有目录，仅将结构化学习记录、选中原句快照与起止秒数通过 HTTP API 发送至上海阿里云 ECS（8.153.177.51:18080）；（2）云端由 Nginx 在 18080 端口统一路由，根路径 / 反代至 PocketBase v0.40.4（127.0.0.1:18090）负责用户认证、数据持久化与后台实时可视化，/ai/ 路径反代至 FastAPI 推理服务（127.0.0.1:18000）负责 Token 校验、服务端判分、19 维防泄漏特征实时聚合、Orange .pkcls 在线推理及结果回写；（3）离线建模在开发机使用 Orange 3.41.0 从 PocketBase 导出匿名真实 CSV（采用与线上 FastAPI 完全同源的特征函数，确保 100% 训推一致），按学生分组交叉验证 10 组候选算法并导出 review_risk.ows 与 review_model.pkcls，支持后端热更新上线而移动端 APK 零修改。",
+        "系统由三部分协同构成：（1）Android 客户端（v3.0.0，包名 com.cuelearn.mobile）采用 React Native + Expo 构建，升级为「光谱书签（Spectrum Bookmark）」深浅双主题纯实色高对比界面，完整音视频与双语字幕保留在手机应用私有目录，仅将查词、原句回听、停留时长与复习作答记录通过 HTTP API 同步至上海阿里云 ECS（8.153.177.51:18080）；（2）云端由 Nginx 18080 端口统一路由，根路径 / 反代至 PocketBase v0.40.4（127.0.0.1:18090）负责账号认证、v2 基础表与 9 张 v3 增量表的 owner 隔离存储，/ai/ 路径反代至 FastAPI 推理服务（127.0.0.1:18000）同时提供兼容旧客户端的 /ai/review/* 与新版 /ai/v3/*（今日彩虹环计划、优先词、趋势统计、7 级教学策略、24h 复测锚点与隐私偏好），并内置 ENABLE_V3_RING / ENABLE_V3_POLICY 一键降级开关；（3）离线建模使用 Orange 3.41.0 同步维护当前线上工作流 review_risk.ows 与 v3 双目标工作流（v3/review_now.ows 即时出错评估、v3/retention_24h.ows 24h 留存预留流程），所有模型晋升均须通过留组交叉验证与时间滚动回测双重 Brier 门槛。",
         bold_prefix="数据流向描述：",
     )
 
@@ -186,43 +202,62 @@ def build_report(
     doc.add_heading("3. 技术实现细节", level=1)
 
     # 3.1
-    doc.add_heading("3.1 移动端开发 (App Inventor)", level=2)
+    doc.add_heading("3.1 移动端开发 (App Inventor / React Native 高代码)", level=2)
     _add_body(
         doc,
-        "按照大作业技术要求“App Inventor 2 或 Flutter/RN、也可以是其他高代码方式开发”，本项目采用 React Native + Expo (TypeScript) 高代码路线开发独立可安装的 Android 签名 APK（v2.0.0，包名 com.cuelearn.mobile），通过 Expo EAS Cloud Build 签发，并利用自定义 Expo Config Plugin 注入 Android network_security_config.xml 定向放行上海 ECS 裸 IP 入口（8.153.177.51）。界面全面采用 Apple iOS 26 亮色系统色板（systemBlue #0088FF、systemGreen #34C759、systemOrange #FF9500、systemRed #FF3B30、浅灰基底 #F2F2F7 与柔和冰蓝/淡紫环境折射光斑）与 Liquid Glass 液态玻璃设计语言，基于 expo-blur 与 expo-linear-gradient 封装了统一磨砂高光卡片、语义染色反馈卡、悬浮底部词卡抽屉及底部悬浮液态玻璃胶囊导航栏（学习 / 词本 / 我的）。",
-        bold_prefix="核心界面：",
+        "遵循大作业“App Inventor 2 或 Flutter/RN、也可以是其他高代码方式开发”的技术要求，本项目采用 React Native + Expo (TypeScript) 开发独立签名 Android APK（v3.0.0，versionCode=3，包名 com.cuelearn.mobile，复用既有 Expo 签名密钥 nQPuplTLcV 支持无缝覆盖升级），通过自定义 Expo Config Plugin 注入 Android network_security_config.xml 放行上海 ECS 入口。v3 版本彻底移除旧版 Liquid Glass 玻璃拟态与 expo-blur/expo-linear-gradient 依赖，全面重构为原创的「光谱书签（Spectrum Bookmark）」设计系统：提供深色（#10131B 画布，文本对比度 15.0:1）与浅色（#F4F6FA 画布，文本对比度 16.2:1）双主题实色层级、4 Tab 实色底栏（今日 / 学习 / 词本 / 我的）、基于 react-native-svg 精确几何公式绘制的 SpectrumLoop 四段等分彩虹环（支持色盲安全色与减少动态效果模式）、下一任务推荐卡、优先词队列、7 天/30 天趋势详情页以及支持密字幕放大词表的本地视频播放器。",
+        bold_prefix="核心界面与视觉重构：",
+    )
+    _add_body(
+        doc,
+        "注：以下图 3-1 至图 3-2 为现网已验证的上一版本真机实景基线截图；v3.0 光谱书签 APK 已通过 Expo EAS 云端构建，用户安装后可按配套文档《v3真机与Orange截图采集指南.md》补采新界面四段彩虹环实拍图一键替换。",
+        bold_prefix="截图版本说明：",
     )
     _add_figure_row(
         doc,
         [
-            (evidence_dir / "01_app_home.jpg", "图 3-1 新版 Liquid Glass“学习”首页与悬浮胶囊底栏"),
-            (evidence_dir / "02_app_player_wordcard.jpg", "图 3-2 本地播放、双语字幕与液态玻璃底部词卡（coherent）"),
+            (evidence_dir / "01_app_home.jpg", "图 3-1 现网基线移动端学习首页与复习入口（v3 升级为“今日”彩虹环四 Tab）"),
+            (evidence_dir / "02_app_player_wordcard.jpg", "图 3-2 本机视频播放、双语逐句字幕点词查词与带时间戳原句收藏（coherent）"),
         ],
         each_width_inches=2.6,
     )
 
-    _add_body(doc, "移动端通过统一的 fetch 网络封装调用 PocketBase 行为写入接口与 FastAPI 自适应复习接口（替代 App Inventor Web 客户端组件），前端契约与后端特征维度解耦，后端模型从 9 维升级到 19 维时移动端无需任何更新：", bold_prefix="关键逻辑：")
+    _add_body(
+        doc,
+        "移动端通过统一 API 封装调用 /ai/v3/plans/today、/ai/v3/review/start|submit|followup 及 /ai/v3/me/summary，并内置平滑降级保护：当后端关闭 ENABLE_V3_RING 开关返回 503 时，复习页自动回退至兼容的 v2 /ai/review/* 接口，确保学习流程永不中断：",
+        bold_prefix="关键逻辑：",
+    )
     _add_code_block(
         doc,
-        """// frontend/mobile/src/services/api.ts 核心网络调用片段
-export async function startAdaptiveReview(baseUrl: string, token: string, wordItemId: string) {
-  return requestJson<ReviewStartResponse>(`${baseUrl}/ai/review/start`, {
-    method: 'POST',
+        """// frontend/mobile/src/services/api.ts（v3 彩虹环与自适应复习核心调用）
+export async function fetchTodaySummary(baseUrl: string, token: string, days = 7) {
+  return requestJson<TodaySummaryResponse>(`${baseUrl}/ai/v3/me/summary?days=${days}`, {
+    method: 'GET',
     token,
-    body: { word_item_id: wordItemId },
   });
 }
 
-export async function submitFirstAnswer(
-  baseUrl: string, token: string, roundId: string, selectedIndex: number
+export async function startV3Review(baseUrl: string, token: string, wordItemId: string, planItemId?: string) {
+  return requestJson<V3ReviewStartResponse>(`${baseUrl}/ai/v3/review/start`, {
+    method: 'POST',
+    token,
+    body: { word_item_id: wordItemId, plan_item_id: planItemId ?? null },
+  });
+}
+
+export async function submitV3FirstAnswer(
+  baseUrl: string, token: string, attemptId: string, selectedIndex: number,
+  clientEventId: string, hintOpened = false, replayBeforeSubmit = false,
 ) {
-  return requestJson<ReviewSubmitResponse>(`${baseUrl}/ai/review/submit`, {
+  return requestJson<V3ReviewSubmitResponse>(`${baseUrl}/ai/v3/review/submit`, {
     method: 'POST',
     token,
     body: {
-      round_id: roundId,
+      attempt_id: attemptId,
       selected_index: selectedIndex,
-      client_event_id: `submit_${roundId}_${Crypto.randomUUID().slice(0, 8)}`,
+      client_event_id: clientEventId,
+      hint_opened: hintOpened,
+      replay_before_submit: replayBeforeSubmit,
     },
   });
 }""",
@@ -232,22 +267,25 @@ export async function submitFirstAnswer(
     doc.add_heading("3.2 数据设计与后端 (PocketBase)", level=2)
     _add_body(
         doc,
-        "后端基于 PocketBase v0.40.4 搭建，在复用项目原有 users、vocabulary_items、word_contexts、review_events 基础上，通过增量迁移 202612120000_final_adaptive_review.js 新增 3 张核心集合，所有学生业务表均强制执行 owner = @request.auth.id 权限隔离，题库集合 course_questions 设为仅超级管理员/FastAPI 可读以防止客户端抓包获取答案。同时，FastAPI 客户端（pb_client.py）内置了超级管理员 JWT 过期前主动续期与 401/403/404 自动刷新重试机制，保障长周期服务稳定性。",
-        bold_prefix="表结构设计：",
+        "后端基于 PocketBase v0.40.4 搭建，在完整保留 v2 原有集合（users、vocabulary_items、word_contexts、study_behaviors、course_questions、review_rounds、review_events）及其真实数据的前提下，通过增量迁移 pb_migrations/202612220000_v3_adaptive_ring.js 新增 9 张 v3 业务集合并向后兼容扩展 course_questions（支持 recheck 复测阶段与 sense_id/context_id/contrast_hint 元数据，审核题库由 32 题扩充至 56 题，覆盖 8 个核心词 × 7 题）。所有业务集合严格执行 owner = @request.auth.id 行级隔离与服务端幂等写入（(owner, client_event_id) 唯一约束），FastAPI 的 pb_client.py 具备超级管理员 JWT 过期前主动续期与 401/403/404 自动重试自愈能力。",
+        bold_prefix="表结构与增量迁移设计：",
     )
     _add_table(
         doc,
         ["集合名称", "核心字段", "权限与去重约束", "业务用途"],
         [
             ["vocabulary_items / word_contexts", "owner, word, meaning, media_key, start_seconds, end_seconds, sentence", "owner 隔离；(owner, word) 唯一", "保存学生收藏的生词、原句快照与本机回听时间点"],
-            ["study_behaviors", "owner, word_item, word, event_type(word_lookup/context_replay/study_dwell/collect_word), duration_ms, client_event_id, occurred_at", "owner 隔离；(owner, client_event_id) 唯一去重", "实时记录作答前查词、原句回听与学习停留行为"],
-            ["course_questions", "word, stage(diagnostic/consolidation/transfer), item_version, difficulty_level, prompt, options, answer_index, explanation", "listRule/viewRule=null（仅服务端可读）", "存储 8 词 × 4 题共 32 道审核题目与标准解析"],
-            ["review_rounds", "owner, round_id, word_item, item_version, started_at, submitted_at, feature_snapshot(19维), first_answered, first_answer_wrong, decision_source, model_version, p_error, recommended_action, self_rating", "普通用户仅可读本人记录；round_id 唯一；由 FastAPI 校验写入", "全链路审计表：冻结作答前特征、记录判分与 AI 预测闭环"],
+            ["study_behaviors / learning_events_v3", "owner, word_item, event_type, duration_ms, client_event_id, occurred_at", "owner 隔离；client_event_id 幂等去重", "实时记录查词、原句回听、停留与 v3 批量语境输入事件"],
+            ["course_questions", "word, stage(diagnostic/consolidation/transfer/recheck), item_version, difficulty_level, prompt, options, answer_index, contrast_hint", "listRule/viewRule=null（仅服务端可读）", "存储 8 词 × 7 题共 56 道审核题（含次日复测与二阶巩固/迁移）"],
+            ["review_rounds / review_attempts_v3", "owner, round_id/attempt_id, feature_snapshot(19维), first_answer_wrong, hint_opened, p_error, recommended_action, is_assisted_first_answer", "普通用户仅可读本人记录；FastAPI 服务端校验写入", "全链路审计表：冻结作答前特征、记录判分、7 级策略与 AI 预测闭环"],
+            ["daily_plans_v3 / daily_plan_items_v3 / daily_summaries_v3", "owner, plan_date, daily_goal, segment_goals(4段), segment_done(4段), completed_total, closed_ring", "owner 只读；服务端幂等核销", "驱动「今日」四段彩虹学习环（0~90°/90~180°/180~270°/270~360°）与历史趋势"],
+            ["recheck_anchors_v3 / intervention_logs_v3 / prediction_snapshots_v3 / user_preferences_v3", "anchor_due_at, window_start/end, reexposed, model_version, daily_goal, theme_mode, collect_behavior_consent", "owner 隔离；隐私采集开关实时生效", "支撑 [20h, 32h) 24h 留存真值回访、干预审计与个性化偏好设置"],
         ],
+        font_pt=7.8,
     )
     _add_body(
         doc,
-        "下图展示了上海阿里云 ECS PocketBase 管理面板（http://8.153.177.51:18080/_/）中 review_rounds 集合的最新实时入库记录（三条记录 r_20261214_173356_015389、r_20261214_173506_0c84ee、r_20261214_173602_795431 与第 3.4 节新版真机三分支截图一一对应，owner 字段处于脱敏状态）：",
+        "下图展示了上海阿里云 ECS PocketBase 管理面板（http://8.153.177.51:18080/_/）中 review_rounds 集合的真实实时入库记录（三条记录 r_20261214_173356_015389、r_20261214_173506_0c84ee、r_20261214_173602_795431 与第 3.4 节三分支截图一一对应，owner 字段脱敏）：",
         bold_prefix="数据样例：",
     )
     _add_figure(
@@ -261,50 +299,42 @@ export async function submitFirstAnswer(
     doc.add_heading("3.3 机器学习模型设计", level=2)
     _add_body(
         doc,
-        "为充分挖掘教育心理与记忆追踪规律、同时严格杜绝任何目标泄漏，我们在 v1 9 维基础特征上升级构建了 19 维作答前零泄漏特征体系（所有特征均严格截断于本轮 started_at 之前，且离线 CSV 导出脚本直接调用线上 FastAPI 的 compute_pre_round_features()，实现 100% 训推同源）：（1）基础复习与艾宾浩斯遗忘衰减特征；（2）元认知校准与近期表现特征（量化学生“主观觉得记得却实际答错”的元认知盲区）；（3）学习者跨词动态能力画像（解决首次遇到新词时的冷启动辨识难题）；（4）作答前学习行为深度与原句语境复杂度。目标变量为服务端客观判分的二分类标签 first_answer_wrong（1=首答出错，0=首答正确）。",
-        bold_prefix="特征工程（19 维零泄漏体系）：",
+        "为充分挖掘教育认知与遗忘曲线规律、同时严格杜绝任何目标泄漏，系统构建了 19 维作答前零泄漏特征体系（所有特征均严格截断于本轮 started_at 之前，离线导出脚本与线上 FastAPI 共用 compute_pre_round_features()，实现 100% 训推同源，并经自动化防泄漏单测 T06 验证篡改本轮判分与未来事件时预测概率差值为 0.00e+00）。v3 进一步引入“双目标独立建模与严格晋升门槛”框架：Target A（review_now，即时无提示首答出错预测）与 Target B（retention_24h，次日 20~32h 无提示未再暴露留存预测），候选新模型必须在留组交叉验证（GroupCV）与按时间 70/30 滚动回测（Temporal Holdout）两项 Brier Score 上同时优于现役基线至少 0.01 方可晋升，严禁为了“换新”而牺牲真实泛化性能。",
+        bold_prefix="特征工程与 v3 双目标严谨建模框架：",
     )
     _add_table(
         doc,
         ["所属维度", "特征列名", "类型", "计算口径与教育学含义（严格 < started_at）"],
         [
             ["基础复习与遗忘衰减", "prior_review_count / prior_unaided_count", "数值", "该词历史完成复习次数与无提示首答次数"],
-            ["基础复习与遗忘衰减", "hours_since_last_review", "数值", "距上次完成复习间隔小时数（首轮自然缺失由折内 Impute 处理）"],
-            ["基础复习与遗忘衰减", "log_hours_since_last_review [v2]", "数值", "ln(1 + 间隔小时数)，压缩跨天长尾间隔分布"],
-            ["基础复习与遗忘衰减", "est_retrievability [v2]", "数值", "艾宾浩斯指数估计保持率 exp(-Δt / S)，稳定性 S 随正确率与熟练度增长"],
-            ["基础复习与遗忘衰减", "prior_unaided_accuracy", "数值", "该词历史无提示首答客观正确率"],
-            ["基础复习与遗忘衰减", "prior_consecutive_correct [v2]", "数值", "该词当前连续答对次数，刻画短期记忆巩固深度"],
-            ["元认知与近期状态", "last_rating", "离散", "上次三档主观自评（forgot / unsure / remembered / none）"],
-            ["元认知与近期状态", "last_first_answer_wrong [v2]", "数值", "上轮同词首答是否出错（1=错，0=对，-1=无历史）"],
-            ["元认知与近期状态", "metacognition_gap [v2]", "数值", "上次主观自信度(0/0.5/1.0) − 上次客观正确(0/1)，正向值反映“虚假熟练”"],
-            ["学习者跨词画像", "learner_global_accuracy [v2]", "数值", "该学生本轮前在全部词条上的全局历史正确率（缓解新词冷启动）"],
-            ["学习者跨词画像", "learner_total_rounds [v2]", "数值", "该学生本轮前累计完成的复习总轮次（刻画熟练度/疲劳阶段）"],
-            ["学习者跨词画像", "learner_recent_3_wrong_rate [v2]", "数值", "该学生最近 3 轮跨词首答出错率（捕捉短期注意力波动）"],
-            ["作答前行为与语境", "pre_word_lookup_count / pre_context_replay_count", "数值", "本轮前视频字幕点词查词累计次数、主动回听原句累计次数"],
-            ["作答前行为与语境", "lookup_to_replay_ratio [v2]", "数值", "查词次数 / (回听次数 + 1)，区分浅层查词依赖与深层语境听辨"],
-            ["作答前行为与语境", "pre_study_seconds", "数值", "本轮前该词累计有效学习停留秒数"],
-            ["作答前行为与语境", "word_difficulty_level / context_sentence_word_count [v2]", "数值", "词条难度等级（1/2/3）与所收藏视频原句英文词数"],
-            ["分组元信息与标签", "learner_group (Meta) / first_answer_wrong (Target)", "离散", "脱敏学生编号（S01–S05，专用于留组 CV）；目标 1=答错 / 0=答对"],
+            ["基础复习与遗忘衰减", "hours_since_last_review / log_hours_since_last_review", "数值", "距上次完成复习间隔小时数及其对数变换 ln(1 + Δt)"],
+            ["基础复习与遗忘衰减", "est_retrievability", "数值", "艾宾浩斯指数估计保持率 exp(-Δt / S)，稳定性 S 随正确率动态更新"],
+            ["基础复习与遗忘衰减", "prior_unaided_accuracy / prior_consecutive_correct", "数值", "该词历史无提示首答客观正确率与当前连续答对次数"],
+            ["元认知与近期状态", "last_rating / last_first_answer_wrong / metacognition_gap", "离散/数值", "上次自评、上轮对错及主观自信与客观正确差值（量化虚假熟练）"],
+            ["学习者跨词画像", "learner_global_accuracy / learner_total_rounds / learner_recent_3_wrong_rate", "数值", "学生全局正确率、累计轮次与近 3 轮波动（缓解新词冷启动）"],
+            ["作答前行为与语境", "pre_word_lookup_count / pre_context_replay_count / lookup_to_replay_ratio / pre_study_seconds", "数值", "作答前查词、原句回听、查词/回听依赖比与累计有效学习停留秒数"],
+            ["词条与原句复杂度", "word_difficulty_level / context_sentence_word_count", "数值", "词条难度等级（1/2/3）与收藏视频原句英文词数"],
+            ["分组元信息与双目标", "learner_group (Meta) / first_answer_wrong (Target A) / retention_24h (Target B)", "离散", "脱敏学生编号（S01–S05）；Target A=当次首答错，Target B=24h 复测错"],
         ],
-        font_pt=8.0,
+        font_pt=7.8,
     )
 
     _add_body(
         doc,
-        "在升级后的 Orange 3.41.0 18 节点多视图工作流（review_risk.ows，经无头 Orange Canvas 校验 18 节点 20 连线 0 报错 0 告警）中，从 File（相对路径加载 real_learning_data.csv）出发经 Select Columns 切分 19 维特征，并行连接 Feature Rank（InfoGain/GainRatio/Gini 特征重要性排序）与 9 组异构模型族——覆盖 Majority 基线、L2 逻辑回归（C=0.3）、浅层决策树（d=3）、朴素贝叶斯（内置 MDL 监督离散化）、随机森林（50 棵树, d=4）、梯度提升树（GBDT）、多层感知机神经网络（MLP 32-16）、RBF 核支持向量机（SVM）以及 Stacking 二级堆叠集成（NB+RF+LR -> LR）；全部模型在 Test and Score 中按 learner_group 严格执行留组交叉验证（同一学生样本绝不跨越训练/验证折），随后接入 Confusion Matrix、ROC Analysis 与 Calibration Plot（Platt Sigmoid 概率校准），最终经 Save Model 导出校准后的最优模型 review_model.pkcls。",
-        bold_prefix="多模型架构与工作流设计：",
+        "在 Orange 3.41.0 工作流体系中，除了现役 18 节点多视图工作流 ml/review_risk.ows（9 学习器 + Stacking + Platt 校准）外，v3 新增了独立双目标工作流 ml/v3/review_now.ows（18 节点 20 连线，同画布并排呈现按 learner_group 留组 CV 与按时间 70/30 回测两大评估区）及 ml/v3/retention_24h.ows（8 节点 7 连线，面向次日 24h 留存目标，明确标注 TEST_ONLY 结构校验夹具）。三份 .ows 经无头 Orange Canvas 异地复制验证均实现 100% 相对路径 0 报错加载。",
+        bold_prefix="Orange3 多视图与双目标工作流：",
     )
 
     _add_body(
         doc,
-        f"正式 v2 模型基于上海 ECS 真实沉淀的 {n_learners} 名匿名学习者（S01–S05）、共 {n_samples} 条有效无提示首答样本训练（答对 {n_right} 条占 {n_right/n_samples*100:.1f}%，答错 {n_wrong} 条占 {n_wrong/n_samples*100:.1f}%；关联 190 条作答前学习行为与 72 条三档自评）。下表展示了 19 维特征下全部 10 组候选模型（含未校准与 Platt Sigmoid 校准版）的留组交叉验证实测指标，以及与 v1 9 维特征基线的同样本消融对比：",
-        bold_prefix="多模型实测与 9 维 vs 19 维消融结果：",
+        f"线上现役模型基于上海 ECS 真实沉淀的 {n_learners} 名匿名学习者（S01–S05）、共 {n_samples} 条有效无提示首答样本训练（答对 {n_right} 条占 {n_right/n_samples*100:.1f}%，答错 {n_wrong} 条占 {n_wrong/n_samples*100:.1f}%）。下表给出 19 维特征下 10 组候选模型的留组交叉验证实测指标，以及 v3 新增的 5 组教育认知特征消融与嵌套留组 Platt 校准评估结论：",
+        bold_prefix="多模型实测、5 组特征消融与 v3 晋升门槛决策：",
     )
 
     metric_rows = []
     for lname, m in eval_data["cv_metrics"].items():
         cm = m["confusion_matrix"]
-        star = " ★选定" if lname == best_name else ""
+        star = " ★现役" if lname == best_name else ""
         metric_rows.append(
             [
                 f"{lname}{star}",
@@ -321,60 +351,81 @@ export async function submitFirstAnswer(
         doc,
         ["学习器（19 维特征 · 按 learner_group 留组 CV）", "Acc", "AUC", "Precision", "Recall", "F1(错)", "Brier↓", "TN/FP/FN/TP"],
         metric_rows,
-        font_pt=7.8,
+        font_pt=7.6,
     )
 
-    ablation_rows = []
-    for aname, am in eval_data.get("ablation_v1_9features", {}).items():
-        ablation_rows.append(
-            [
-                aname,
-                f"{am['accuracy']:.4f}",
-                f"{am['auc']:.4f}",
-                f"{am['wrong_recall']:.4f}",
-                f"{am['wrong_f1']:.4f}",
-                f"{am['brier_score']:.4f}",
-            ]
-        )
-    ablation_rows.append(
-        [
-            f"v2 {best_name} (19 features) ★",
-            f"{best_m['accuracy']:.4f} (+16.5pp)",
-            f"{best_m['auc']:.4f} (+0.122)",
-            f"{best_m['wrong_recall']:.4f} (+22.6pp)",
-            f"{best_m['wrong_f1']:.4f} (+0.212)",
-            f"{best_m['brier_score']:.4f} (-29.2%)",
+    # v3 双目标与晋升门槛汇总表（直接读取 manifest_now.json & manifest_retention_24h.json 真实数据）
+    exps = now_meta.get("experiments", {})
+    ret_audit = ret_meta.get("data_audit", {})
+    ret_gate = ret_meta.get("activation_gate", {})
+
+    def _fmt_exp(key: str, label: str, note: str) -> list[str]:
+        item = exps.get(key, {})
+        g = item.get("grouped_cv", {})
+        t = item.get("temporal_backtest", {})
+        return [
+            label,
+            f"{g.get('brier', 0.0):.4f}",
+            f"{g.get('roc_auc', 0.0):.4f}",
+            f"{t.get('brier', 0.0):.4f}",
+            note,
         ]
-    )
+
+    v3_gate_rows = [
+        _fmt_exp("v2_rerun_calibrated_nb_19dim", "Target A：v2 基线重跑（19 维 Platt NB）★", "KEEP_V2_ACTIVE（现役最优）"),
+        _fmt_exp("v3_nested_platt_nb_19dim", "Target A：v3 嵌套内折 Platt NB（19 维）", "留组 Brier 略差 +0.0046，未达晋升门槛"),
+        _fmt_exp("nb_nested_platt_plus_G3_cross_context", "Target A：消融最优单组（+G3 跨语境特征）", "时间 Brier 降 0.0053，仍未达双 -0.01 门槛"),
+        _fmt_exp("nb_nested_platt_all_v3_29dim", "Target A：v3 全 5 组特征（29 维嵌套 NB）", "小样本高维方差增大，拒绝替换"),
+        _fmt_exp("v3_nested_platt_rf_19dim", "Target A：v3 嵌套内折 Platt 随机森林", "留组 Brier 0.2225，未达晋升门槛"),
+        [
+            "Target B：retention_24h（次日 20~32h 留存目标）",
+            "—",
+            "—",
+            "—",
+            f"{ret_meta.get('status', 'INSUFFICIENT_DATA')}（成熟样本 {ret_audit.get('valid_mature_y24_labels', 0)}/{ret_gate.get('min_valid_mature_labels', 300)}，学习者 {ret_audit.get('learners_with_valid_y24', 0)}/{ret_gate.get('min_learners', 30)}，诚实不导出伪模型）",
+        ],
+    ]
     _add_table(
         doc,
-        ["特征维度消融方案（同批 85 条真实样本）", "Accuracy", "AUC", "答错 Recall", "答错 F1", "Brier Score↓"],
-        ablation_rows,
-        font_pt=8.2,
+        ["v3 双目标与严格晋升门槛对照（ml/v3/evaluate_v3.py）", "留组 Brier↓", "留组 AUC", "时间回测 Brier↓", "门槛审核结论"],
+        v3_gate_rows,
+        font_pt=7.8,
     )
 
     _add_body(
         doc,
-        "实验揭示了极具教学价值的真实规律：（1）v2 新增特征在 Orange 信息增益排序中占据主导地位，其中“上轮同词首答出错 (last_first_answer_wrong, InfoGain=0.1630)”位列第 1、“学生累计练习轮次 (learner_total_rounds, 0.1414)”位列第 3、“该词历史连对次数 (0.1176)”、“对数复习间隔 (0.1125)”、“查词/回听依赖比 (0.0855)”与“学生全局正确率 (0.0841)”均进入前 11 名；（2）在 85 条小样本真实教育场景中，高自由度树集成/神经网络易在跨学生折上出现方差过拟合，而 Naive Bayes 内置的 MDL 监督离散化能将连续行为特征压缩为稳健的非单调风险区间，使留组准确率跃升至 74.12%、答错类 F1 达 0.6667；（3）原始 Naive Bayes 虽排序准确但输出概率偏极端（靠近 0.00 或 0.99，Brier=0.2559），引入 Platt Sigmoid 概率校准后，在保持 Accuracy=74.12%、Recall=70.97%、F1=0.6667 不变的前提下，Brier Score 大幅降至全场最低的 0.1980（下降 22.6%），输出概率平滑落在 20.4%–79.6% 区间，显著提升了 App 前端风险提示的语义可解释性。",
-        bold_prefix="关键建模发现与模型选型依据：",
+        "v3 严格评估体现了科研与工程诚实性：（1）在 n=85、5 名学习者的真实小样本下，继续向 19 维特征叠加 5 组高维派生特征并在小折内做嵌套校准会引入额外估计方差，所有 v3 候选模型均未在留组与时间回测 Brier 上同时超越现役 19 维 Platt 校准贝叶斯（0.1980 / 0.2222）达 0.01，因此系统自动裁定 KEEP_V2_ACTIVE，继续稳定运行已验证的 review-risk-v2；（2）针对新定义的 Target B（次日 24h 留存），线上系统已开始自动落盘 recheck_anchors_v3 锚点，当前成熟标签 0/300，系统如实输出 INSUFFICIENT_DATA 且绝不伪造样本或导出伪模型。",
+        bold_prefix="关键建模发现与诚实决策依据：",
     )
 
     _add_figure(
         doc,
+        evidence_dir / "07_orange_workflow.png",
+        "图 3-4 Orange 3.41.0 多视图建模工作流实景（review_risk.ows；v3 另同步交付 review_now.ows 与 retention_24h.ows）",
+        width_inches=6.2,
+    )
+    _add_figure(
+        doc,
+        evidence_dir / "08_orange_test_and_score.jpg",
+        "图 3-5 Orange Test and Score 实测窗口（多模型交叉验证与 ROC-AUC 对比矩阵）",
+        width_inches=6.2,
+    )
+    _add_figure(
+        doc,
         assets_dir / "ml_feature_rank.png",
-        "图 3-4 19 维作答前防泄漏特征重要性排序（Orange InfoGain；蓝色为 v2 新增认知/画像特征）",
+        "图 3-6 19 维作答前防泄漏特征重要性排序（Orange InfoGain）",
         width_inches=6.0,
     )
     _add_figure(
         doc,
         assets_dir / "ml_roc_comparison.png",
-        "图 3-5 19 维特征多模型按 learner_group 留组交叉验证 ROC 曲线对比（n=85, 5 名学生）",
+        "图 3-7 19 维特征多模型按 learner_group 留组交叉验证 ROC 曲线对比（n=85, 5 名学生）",
         width_inches=5.8,
     )
     _add_figure(
         doc,
         assets_dir / "ml_calibration_confusion.png",
-        "图 3-6 Platt Sigmoid 概率校准可靠性曲线（左）与选定模型留组混淆矩阵（右，TN=41/FP=13/FN=9/TP=22）",
+        "图 3-8 Platt Sigmoid 概率校准可靠性曲线（左）与选定模型留组混淆矩阵（右，TN=41/FP=13/FN=9/TP=22）",
         width_inches=6.2,
     )
 
@@ -385,7 +436,7 @@ export async function submitFirstAnswer(
     )
     _add_body(
         doc,
-        f"经留组 OOF 阈值扫描（0.35–0.65，步长 0.01），选定模型在 [0.40, 0.58] 宽平台区间内均稳定达到最高答错类 F1=0.6667、Accuracy=74.12% 与 Youden J=0.4689，因此确定语义最直观且稳健的高风险判定阈值 threshold={threshold:.2f}。在 31 例实际答错中模型成功预警 22 例（Recall=71.0%），9 例漏报主要集中在如 {fn_desc} 等历史掌握较好但在新语境中偶发误选的边界样本。热部署上线方面，经 verify_model_parity.py 实测，Windows Orange 导出的 19 维校准模型 {model_version} 热更新至上海 ECS Linux（Python 3.13.18 / Orange3 3.41.0 / scikit-learn 1.7.2 / NumPy 2.3.5）后，服务常驻内存仅 310.4 MiB（远低于 768 MiB 限额），10 条覆盖低风险（0.204388）至高风险（0.795571）的 19 维黄金样例跨平台推理最大绝对误差为 0.00e+00（严格 < 1e-6）。",
+        f"经留组 OOF 阈值扫描（0.35–0.65，步长 0.01），现役模型在 [0.40, 0.58] 宽平台区间内稳定达到最高答错类 F1=0.6667、Accuracy=74.12%，因此沿用语义直观阈值 threshold={threshold:.2f}。漏报案例主要集中在如 {fn_desc} 等历史表现良好但新语境偶发误选的边界样本。热部署上线方面，经 verify_model_parity.py 实测，上海 ECS Linux（Python 3.13.18 / Orange3 3.41.0）加载 v3 后端与 {model_version} 后常驻内存仅 152.2 MiB（远低于 768 MiB 限额），10 条黄金样例跨平台推理最大绝对误差为 0.00e+00（严格 < 1e-6）。",
         bold_prefix="阈值优化、误判分析与跨端一致性：",
     )
 
@@ -393,26 +444,24 @@ export async function submitFirstAnswer(
     doc.add_heading("3.4 闭环功能实现", level=2)
     _add_body(
         doc,
-        "FastAPI 推理服务部署于上海 ECS（127.0.0.1:18000，经 Nginx 18080 暴露 /ai/），启动时加载 review_model.pkcls，动态通过 model.domain.class_var.values.index('1') 定位答错概率列并通过 original_domain 还原 Orange 内置离散化与 Platt 校准管线。由于移动端与推理服务通过稳定 JSON 契约解耦，后端热升级至 review-risk-v2（19 维特征）后，现有 Liquid Glass v2.0 APK 无需重新构建即可无缝接收新版校准风险概率。以下为线上真实高风险轮次（r_20261214_173356_015389）的 API 请求与响应格式示例：",
-        bold_prefix="API 接口说明：",
+        "FastAPI 推理服务部署于上海 ECS（127.0.0.1:18000，经 Nginx 18080 暴露 /ai/），v3 升级后同时挂载 /ai/review/*（v2 100% 兼容）与 /ai/v3/*（今日彩虹环计划、优先词、趋势详情、7 级策略、24h 复测锚点与隐私偏好）。7 级教学策略在首答提交后结合客观判分、hint_opened 提示审计、24h 复测标记与校准风险 p_error 精准决策：包括① 首答出错→回听纠错巩固、② 首答看提示对→移除提示二次巩固、③ 次日 24h 复测错→强回听重置锚点、④ 次日复测对→确认长期留存并放长间隔、⑤ 高风险（p_error ≥ 0.50）首答对→原句加固与复测预约、⑥ 低风险（p_error < 0.50）首答对→新语境迁移挑战、⑦ 模型冷启动/降级（p_error=null）→安全中性复测策略。",
+        bold_prefix="API 接口与 7 级教学策略说明：",
     )
     _add_code_block(
         doc,
-        """// POST http://8.153.177.51:18080/ai/review/predict 线上响应契约（v1/v2 向前兼容）
-Request:  { "round_id": "r_20261214_173356_015389", "word_item_id": "nrfn6fb3ikqufic" }
-Response: {
-  "round_id": "r_20261214_173356_015389",
-  "word": "coherent",
-  "decision_source": "model",
-  "model_version": "review-risk-v2",
-  "p_error": 0.783419,
-  "threshold": 0.5,
-  "recommended_action": "replay_context",
-  "features_used": {
-    "prior_review_count": 0, "pre_word_lookup_count": 2, "pre_context_replay_count": 1,
-    "lookup_to_replay_ratio": 1.0, "learner_global_accuracy": 0.45,
-    "est_retrievability": null, "context_sentence_word_count": 10
-  }
+        """// GET http://8.153.177.51:18080/ai/v3/me/summary 响应核心结构（驱动四段彩虹环）
+{
+  "plan_date": "2026-12-22",
+  "daily_goal": 12,
+  "completed_total": 7,
+  "closed_ring": false,
+  "segments": [
+    { "key": "input", "label": "语境输入", "done": 2, "goal": 3, "start_deg": 0, "end_deg": 90 },
+    { "key": "diagnostic", "label": "无提示诊断", "done": 2, "goal": 3, "start_deg": 90, "end_deg": 180 },
+    { "key": "reinforce", "label": "原句加固", "done": 2, "goal": 3, "start_deg": 180, "end_deg": 270 },
+    { "key": "transfer_recheck", "label": "迁移与复测", "done": 1, "goal": 3, "start_deg": 270, "end_deg": 360 }
+  ],
+  "next_task": { "word": "coherent", "segment": "diagnostic", "p_error": 0.7834, "reason": "高遗忘风险优先" }
 }""",
     )
     _add_table(
@@ -423,33 +472,33 @@ Response: {
                 "高风险（首答正确）\nr_20261214_173356_015389\n词：coherent (diag_v1)",
                 "首次复习 (prior_review=0)，作答前查词 2 次、回听原句 1 次、停留 6.0 秒",
                 "p_error >= 0.50\nrecommended_action =\nreplay_context",
-                "橙色液态玻璃卡提醒“答对了，但仍有遗忘风险”，推荐回听原句并巩固",
+                "预警“答对了，但仍有遗忘风险”，推荐回听原句并巩固，核销琥珀段",
             ],
             [
                 "低风险（首答正确）\nr_20261214_173506_0c84ee\n词：coherent (diag_v2)",
                 "已复习 3 轮 (prior_review=3)，间隔 47.9 小时、回听 2 次、上次自评 remembered",
                 "p_error < 0.50\nrecommended_action =\ntransfer_challenge",
-                "绿色液态玻璃卡肯定“掌握稳固 · 进入新语境挑战”，直接推送新语境迁移题",
+                "肯定“掌握稳固 · 进入新语境挑战”，直通迁移题并核销紫罗兰段",
             ],
             [
                 "首答错误纠错\nr_20261214_173602_795431\n词：context (diag_v2)",
                 "已复习 5 轮、上次自评 forgot、作答前查词 2 次，本轮无提示首答未命中（正解 A）",
                 "first_answer_wrong = 1\n触发优先纠错分支",
-                "红色液态玻璃卡“先回听原句再巩固”，展示错因解析、00:05 回听与巩固题",
+                "“先回听原句再巩固”，展示错因解析、00:05 回听、巩固题并预约 24h 复测",
             ],
         ],
     )
     _add_body(
         doc,
-        "下图直观展示了新版 Liquid Glass 真机上采集的三种实测反馈界面（截屏采样自模型 v1 上线阶段，热升级至 review-risk-v2 后同一 APK 自动展示新版本号与更平滑的校准风险概率）。其中图 3-7 与图 3-8 针对完全相同的单词（coherent），两名学习者均在无提示首答中选对 B，系统仅依据其在 PocketBase 中沉淀的真实学习行为差异，经 Orange 模型实时推理后动态呈现了“高风险建议回听巩固”与“低风险进入新语境挑战”两种截然不同的教学干预，并与图 3-3 PocketBase 管理面板三条记录一一对应：",
+        "下图展示了线上真实闭环采集的三种实测反馈对比（与图 3-3 PocketBase 管理面板三条记录一一对应）。其中图 3-9 与图 3-10 针对完全相同的单词（coherent），两名学习者均在无提示首答中选对 B，系统仅依据其真实行为特征差异动态切换不同教学策略；在 v3.0 光谱书签客户端中，该反馈进一步扩展为实色高对比 7 级教学卡片并同步推进首页四段彩虹学习环：",
         bold_prefix="智能反馈展示：",
     )
     _add_figure_row(
         doc,
         [
-            (evidence_dir / "04_ai_high_risk_replay.jpg", "图 3-7 同词首答对 + 高风险\n橙色玻璃卡推荐回听巩固"),
-            (evidence_dir / "05_ai_low_risk_transfer.jpg", "图 3-8 同词首答对 + 低风险\n绿色玻璃卡进入迁移挑战"),
-            (evidence_dir / "06_ai_first_wrong.jpg", "图 3-9 首答错误纠错分支\n红色玻璃卡解析 + 00:05 回听"),
+            (evidence_dir / "04_ai_high_risk_replay.jpg", "图 3-9 同词首答对 + 高风险\n推荐回听原句巩固"),
+            (evidence_dir / "05_ai_low_risk_transfer.jpg", "图 3-10 同词首答对 + 低风险\n直通新语境迁移挑战"),
+            (evidence_dir / "06_ai_first_wrong.jpg", "图 3-11 首答错误纠错分支\n解析 + 00:05 原句回听"),
         ],
         each_width_inches=1.95,
     )
@@ -458,17 +507,17 @@ Response: {
     doc.add_heading("4. 项目总结与反思", level=1)
     _add_body(
         doc,
-        "（1）视频留本地、行为上云的轻量化架构：既保障手机离线播放与秒级原句回听，又极大节省 2C2G 小规格云服务器的公网带宽；（2）19 维零泄漏教育特征与 Platt 概率校准建模：融合艾宾浩斯遗忘保持率、元认知自评偏差与学习者动态画像，严格以 started_at 截断并实现训推代码 100% 同源，在真实小样本留组验证上将答错类 F1 从 0.4545 提升至 0.6667、Brier Score 降至 0.1980；（3）前后端契约解耦与零客户端热更新：同一版 iOS 26 亮色 Liquid Glass APK 既通吃冷启动采集与智能推理，也支持后端模型从 9 维浅层树热升级至 19 维校准贝叶斯而免重装客户端。",
+        "（1）视频留本地、行为上云的轻量化架构与四段彩虹学习环可视化：将抽象的自适应学习进度转化为 0°–360° 固定四色语义环与每日动态目标，兼顾低带宽成本与清晰的学习心流引导；（2）19 维零泄漏特征 + 双目标严谨晋升门控：基于 Orange3 实现训推同源的 Platt 校准贝叶斯建模（F1=0.6667，Brier=0.1980），并在 v3 引入留组 CV + 时间滚动回测双门槛与 24h 留存真值锚点，坚持“宁缺毋滥、不伪造数据与模型”的科研严谨性；（3）零停机兼容升级与一键回滚工程体系：v3 数据库增量迁移与 7 级教学接口 100% 兼容既有 v2 客户端，配合 ENABLE_V3_RING / ENABLE_V3_POLICY 开关、统一验收脚本 scripts/v3/run.py（7/7 全绿）与同密钥 EAS 云构建，实现完整可控的工程演进。",
         bold_prefix="创新点：",
     )
     _add_body(
         doc,
-        f"（1）课程周期内真实试用规模为 {n_learners} 名有效学习者、{n_samples} 条有效无提示首答与 8 个核心示范词，样本规模仍属小样本阶段，后续随着更多学习者跨周持续使用，可进一步验证随机森林与 Stacking 堆叠集成在大样本下的增益；（2）当前客观判分题库依赖人工审核配置，对学生任意自选视频中的生词尚只能完成收藏、回听与自评，暂未接入自动出题；（3）服务器当前基于无备案裸 IP 非标端口（18080）提供测试访问，未来正式公开发布需配合已备案域名升级全站 HTTPS。",
+        f"（1）现阶段真实试用规模为 {n_learners} 名有效学习者、{n_samples} 条有效无提示首答样本，v3 新增的 24h 次日留存目标（Target B）刚启动线上锚点采集（成熟样本 0/300），需待跨周真实数据积累至 300+ 条、30+ 学习者后再激活训练；（2）当前 56 道客观判分题库覆盖 8 个核心示范词，对学生自选视频中的任意扩展生词目前支持收藏、原句回听与自评，尚未接入自动出题；（3）服务器当前使用裸 IP 18080 端口提供课程测试访问，后续公开发布需升级已备案域名与全站 HTTPS。",
         bold_prefix="局限性：",
     )
     _add_body(
         doc,
-        "在打通“Android 端—PocketBase—Orange—FastAPI—Android 端”完整闭环并完成两轮重大工程演进（前端 iOS 26 Liquid Glass 重构 + 后端 19 维特征与 Platt 概率校准模型热升级）的过程中，我们获得了宝贵的实战经验：既解决了 Orange3 内置预处理导致 model.domain 与 original_domain 差异的序列化陷阱、借助真实控件 context_settings 打包 18 节点零报错可重开的 .ows 工作流、锁定 Windows 与 Ubuntu 24.04 一致运行环境并通过 0.00e+00 黄金样例跨端断言，也在真实运行中快速定位并热修复了 PocketBase 超级管理员 JWT 过期导致受保护集合误报 404 的故障。这些实践让我们深刻体会到，优秀的智能教育应用需要将教育认知理论（记忆衰减与元认知校准）、严谨的防泄漏机器学习方法与低耦合、高可靠的工程架构有机结合。",
+        "从 v1 基础闭环、v2 19 维校准模型与界面迭代，到 v3「光谱书签 × 四段彩虹环 × 双目标严谨建模」的系统性演进，我们完整实践了数据驱动智能教育软件的全生命周期工程方法：既在前端攻克了跨主题对比度无障碍、SVG 精确几何环与防泄漏无提示复习流，也在后端实现了增量数据库迁移、时间可控的 24h 留存回访与幂等核销，更在机器学习环节通过防泄漏单测与双 Brier 门槛抵制了“小样本盲目加特征”的过拟合诱惑。这些经验让我们深刻理解，真正有价值的 AI 教育应用必须以教育认知规律为本、以严谨数据科学为骨、以稳健软件工程为基。",
         bold_prefix="心得体会：",
     )
 
@@ -478,16 +527,19 @@ Response: {
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="生成 CueLearn 期末项目设计报告最终图文版 DOCX")
+    parser = argparse.ArgumentParser(description="生成 CueLearn v3 期末项目设计报告最终图文版 DOCX")
     root = Path(__file__).resolve().parents[1]
+    legacy_root = root.parent / "CueLearn-final-android"
     parser.add_argument(
         "--out",
-        default=str(root / "delivery" / "final_submission" / "3_项目设计报告" / "CueLearn项目设计报告.docx"),
+        default=str(legacy_root / "delivery" / "final_submission" / "3_项目设计报告" / "CueLearn项目设计报告.docx"),
     )
-    parser.add_argument("--arch", default=str(root / "delivery" / "assets" / "system_architecture.png"))
-    parser.add_argument("--assets-dir", default=str(root / "delivery" / "assets"))
+    parser.add_argument("--arch", default=str(legacy_root / "delivery" / "assets" / "system_architecture.png"))
+    parser.add_argument("--assets-dir", default=str(legacy_root / "delivery" / "assets"))
     parser.add_argument("--real-eval", default=str(root / "ml" / "evaluation_report.json"))
-    parser.add_argument("--evidence-dir", default=str(root / "delivery" / "evidence"))
+    parser.add_argument("--evidence-dir", default=str(legacy_root / "delivery" / "evidence"))
+    parser.add_argument("--v3-now-manifest", default=str(root / "ml" / "v3" / "manifest_now.json"))
+    parser.add_argument("--v3-ret-manifest", default=str(root / "ml" / "v3" / "manifest_retention_24h.json"))
     args = parser.parse_args()
 
     out = build_report(
@@ -496,8 +548,10 @@ def main() -> None:
         assets_dir=Path(args.assets_dir),
         real_eval_json=Path(args.real_eval),
         evidence_dir=Path(args.evidence_dir),
+        v3_now_manifest=Path(args.v3_now_manifest),
+        v3_ret_manifest=Path(args.v3_ret_manifest),
     )
-    print(f"最终图文版项目设计报告 DOCX 生成成功：{out} ({out.stat().st_size} bytes)")
+    print(f"CueLearn v3 最终图文版项目设计报告 DOCX 生成成功：{out} ({out.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

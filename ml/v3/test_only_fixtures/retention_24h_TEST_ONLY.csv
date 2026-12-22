@@ -1,0 +1,9 @@
+prior_review_count,prior_unaided_accuracy,anchor_response_ms,anchor_pre_confidence,word_difficulty_level,learner_global_accuracy,learner_group,anchor_id,word,y24
+1,1.0,2800,high,1,0.8,TEST_S01,test_anc_01,context,0
+2,1.0,3100,high,2,0.82,TEST_S01,test_anc_02,coherent,0
+1,0.5,6200,low,3,0.5,TEST_S01,test_anc_03,ambiguous,1
+1,0.0,7400,low,3,0.45,TEST_S02,test_anc_04,pragmatic,1
+3,1.0,2500,high,1,0.88,TEST_S02,test_anc_05,retain,0
+2,0.5,5900,medium,2,0.6,TEST_S02,test_anc_06,infer,1
+2,1.0,2900,high,2,0.78,TEST_S03,test_anc_07,subtle,0
+1,0.5,6800,low,3,0.48,TEST_S03,test_anc_08,resilient,1

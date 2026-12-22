@@ -118,3 +118,11 @@ learn.db-shm
 __pycache__/
 .pytest_cache/
 .venv/
+
+# Android 安装包与签名密钥（APK 托管于 GitHub Releases，不入库）
+*.apk
+*.aab
+*.keystore
+*.jks
+artifacts/v3/*.apk
+

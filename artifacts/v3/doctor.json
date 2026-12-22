@@ -1,0 +1,19 @@
+{
+  "timestamp_utc": "2026-12-22T06:00:30.960789+00:00",
+  "repo_root": "D:\\CueLearn-Final\\CueLearn-Android-v3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "D:\\CueLearn-Final\\CueLearn-final-android\\services\\inference\\.venv\\Scripts\\python.exe",
+  "pocketbase_binary": "D:\\CueLearn-Final\\local-storage\\bin\\pocketbase.exe",
+  "node": "C:\\Program Files\\nodejs\\node.EXE",
+  "npm": "C:\\Program Files\\nodejs\\npm.CMD",
+  "git": "C:\\Program Files\\Git\\cmd\\git.EXE",
+  "gh": "C:\\Program Files\\GitHub CLI\\gh.EXE",
+  "java": "C:\\Program Files\\Java\\jdk-25.0.2\\bin\\java.EXE",
+  "adb": "MISSING",
+  "android_home": "MISSING",
+  "model_pkcls_exists": true,
+  "v3_workflows": {
+    "review_now": true,
+    "retention_24h": true
+  }
+}

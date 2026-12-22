@@ -1,0 +1,33 @@
+{
+  "generated_at_utc": "2026-12-22T06:00:30.960714+00:00",
+  "checks": {
+    "doctor": {
+      "exit_code": 0,
+      "status": "PASSED"
+    },
+    "test_ui": {
+      "exit_code": 0,
+      "status": "PASSED"
+    },
+    "test_learning": {
+      "exit_code": 0,
+      "status": "PASSED"
+    },
+    "test_contract": {
+      "exit_code": 0,
+      "status": "PASSED"
+    },
+    "eval_now": {
+      "exit_code": 0,
+      "status": "PASSED"
+    },
+    "eval_retention_24h": {
+      "exit_code": 0,
+      "status": "PASSED"
+    },
+    "verify_parity_local": {
+      "exit_code": 0,
+      "status": "PASSED"
+    }
+  }
+}

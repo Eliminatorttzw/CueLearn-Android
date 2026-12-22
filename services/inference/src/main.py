@@ -14,6 +14,8 @@ from src.config import InferenceSettings
 from src.features import compute_pre_round_features, format_pb_datetime, parse_pb_datetime
 from src.pb_client import PocketBaseAuthError, PocketBaseClient, PocketBaseNotFoundError
 from src.predictor import OrangeReviewPredictor
+from src.v3_router import router as v3_router
+from src.v3_service import V3AdaptiveService
 from src.schemas import (
     FeatureSnapshot,
     HealthResponse,
@@ -113,6 +115,7 @@ def create_app(
     settings: InferenceSettings | None = None,
     pb_client: PocketBaseClient | None = None,
     predictor: OrangeReviewPredictor | None = None,
+    clock_fn: Any = None,
 ) -> FastAPI:
     """创建支持依赖注入的 FastAPI 应用实例，便于本地测试与生产部署复用。"""
 
@@ -133,6 +136,18 @@ def create_app(
         application.state.settings = cfg
         application.state.pb = client
         application.state.predictor = model_runner
+        application.state.v3_service = (
+            V3AdaptiveService(
+                pb=client,
+                predictor=model_runner,
+                clock_fn=clock_fn,
+                allow_test_overrides=cfg.allow_test_overrides,
+                enable_ring=cfg.enable_v3_ring,
+                enable_v3_policy=cfg.enable_v3_policy,
+            )
+            if cfg.enable_v3_ring
+            else None
+        )
         try:
             yield
         finally:
@@ -141,7 +156,7 @@ def create_app(
 
     app = FastAPI(
         title="CueLearn 自适应复习与 Orange 推理服务",
-        version="1.0.0",
+        version="3.0.0",
         lifespan=lifespan,
     )
     app.add_middleware(
@@ -151,6 +166,7 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.include_router(v3_router)
 
     @app.get("/ai/health", response_model=HealthResponse)
     def health(pb: PBDep, model_runner: PredDep) -> HealthResponse:
