@@ -1,13 +1,10 @@
-/** 本地视频播放与逐句双语字幕页面（Apple iOS 26 亮色 Liquid Glass 风格）。 */
+/** 播放器专注页（实色高对比分区、逐句双语高亮、放大词条无障碍模式、底部实色词义面板，无毛玻璃）。 */
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import * as DocumentPicker from 'expo-document-picker';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,7 +13,7 @@ import {
   View,
 } from 'react-native';
 
-import { GlassButton, GlassCard, GlassPill } from '../components/LiquidGlass';
+import { ActionButton, SurfaceCard } from '../components/AppScaffold';
 import { lookupLocalWord, normalizeWord } from '../data/courseDictionary';
 import { collectWordWithContext, recordStudyBehavior } from '../services/api';
 import {
@@ -24,7 +21,7 @@ import {
   readLocalSubtitleText,
   updateMediaProgress,
 } from '../services/storage';
-import { COLORS, RADIUS } from '../theme/colors';
+import { RADIUS, SPACING, useAppTheme } from '../theme/tokens';
 import type { AuthSession, LocalMediaEntry, ReplayTarget, SubtitleCue } from '../types/models';
 import { formatSeconds, parseSubtitleText } from '../utils/subtitleParser';
 
@@ -47,11 +44,14 @@ export function PlayerScreen({
   onWordCollected,
   onMediaUpdated,
 }: Props) {
+  const { palette } = useAppTheme();
   const [cues, setCues] = useState<SubtitleCue[]>([]);
   const [subtitleHash, setSubtitleHash] = useState(media.subtitleHash);
   const [currentTime, setCurrentTime] = useState(
     replayTarget ? replayTarget.startSeconds : media.lastPositionSeconds
   );
+  const [largeTokenMode, setLargeTokenMode] = useState(false);
+
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [selectedMeaning, setSelectedMeaning] = useState('');
   const [selectedPhonetic, setSelectedPhonetic] = useState('');
@@ -66,9 +66,7 @@ export function PlayerScreen({
     p.loop = false;
     p.timeUpdateEventInterval = 0.25;
     const initSec = replayTarget ? replayTarget.startSeconds : media.lastPositionSeconds;
-    if (initSec > 0) {
-      p.currentTime = initSec;
-    }
+    if (initSec > 0) p.currentTime = initSec;
     p.play();
   });
 
@@ -76,9 +74,7 @@ export function PlayerScreen({
     let active = true;
     (async () => {
       const txt = await readLocalSubtitleText(media.subtitleUri);
-      if (active && txt) {
-        setCues(parseSubtitleText(txt));
-      }
+      if (active && txt) setCues(parseSubtitleText(txt));
     })();
     return () => {
       active = false;
@@ -115,12 +111,11 @@ export function PlayerScreen({
       await updateMediaProgress(session.userId, media.mediaKey, currentTime, player.duration || 0);
       onMediaUpdated();
     } catch {
-      // 忽略本地进度保存异常
+      // 忽略进度保存异常
     }
     onBack(replayConfirmedRef.current);
   };
 
-  /** 导入并关联本地 SRT / VTT 字幕文件。 */
   const handleImportSubtitle = async () => {
     try {
       const res = await DocumentPicker.getDocumentAsync({
@@ -130,15 +125,10 @@ export function PlayerScreen({
       });
       if (res.canceled || !res.assets?.length) return;
       const asset = res.assets[0];
-      const saved = await persistSubtitleForMedia(
-        session.userId,
-        media.mediaKey,
-        asset.uri,
-        asset.name
-      );
+      const saved = await persistSubtitleForMedia(session.userId, media.mediaKey, asset.uri, asset.name);
       const parsed = parseSubtitleText(saved.subtitleText);
       if (parsed.length === 0) {
-        Alert.alert('字幕解析为空', '请选择标准 UTF-8 编码的 .srt 或 .vtt 字幕文件');
+        Alert.alert('字幕解析为空', '请选择 UTF-8 编码的标准 .srt 或 .vtt 字幕文件');
         return;
       }
       setCues(parsed);
@@ -150,13 +140,11 @@ export function PlayerScreen({
     }
   };
 
-  /** 点击某条字幕跳转播放并上报原句回听行为。 */
   const handleSeekCue = (cue: SubtitleCue) => {
     player.currentTime = cue.startSeconds;
     player.play();
     setCurrentTime(cue.startSeconds);
-    const tokens = cue.english.split(/\s+/);
-    for (const tk of tokens) {
+    for (const tk of cue.english.split(/\s+/)) {
       const entry = lookupLocalWord(tk);
       if (entry) {
         recordStudyBehavior(baseUrl, session, {
@@ -169,7 +157,6 @@ export function PlayerScreen({
     }
   };
 
-  /** 点击字幕单词打开液态玻璃词卡并上报查词事件。 */
   const handleTapWord = (rawToken: string, cue: SubtitleCue) => {
     const word = normalizeWord(rawToken);
     if (!word || word.length < 2) return;
@@ -189,7 +176,6 @@ export function PlayerScreen({
     }).catch(() => {});
   };
 
-  /** 将单词与原句时间戳同步写入 PocketBase。 */
   const handleCollectWord = async () => {
     if (!selectedWord || !selectedCue) return;
     if (!selectedMeaning.trim()) {
@@ -231,64 +217,70 @@ export function PlayerScreen({
   );
 
   return (
-    <View style={styles.root}>
-      {/* iOS 悬浮液态玻璃导航栏 */}
-      <View style={styles.topBar}>
-        <Pressable style={styles.circleGlassBtn} onPress={handleLeave}>
-          <Ionicons name="chevron-back" size={22} color={COLORS.labelPrimary} />
+    <View style={[styles.root, { backgroundColor: palette.bg }]}>
+      <View style={[styles.topBar, { borderBottomColor: palette.border, backgroundColor: palette.surface }]}>
+        <Pressable onPress={handleLeave} accessibilityRole="button" accessibilityLabel="返回" style={styles.backBtn}>
+          <Ionicons name="chevron-back" size={22} color={palette.primary} />
+          <Text style={[styles.backText, { color: palette.primary }]}>返回</Text>
         </Pressable>
-        <Text style={styles.topTitle} numberOfLines={1}>
+        <Text style={[styles.topTitle, { color: palette.textPrimary }]} numberOfLines={1}>
           {replayTarget ? `回听原句 · ${replayTarget.word}` : media.title}
         </Text>
-        <Pressable style={styles.subGlassPill} onPress={handleImportSubtitle}>
-          <Text style={styles.subGlassPillText}>{cues.length > 0 ? '换字幕' : '导入字幕'}</Text>
+        <Pressable onPress={handleImportSubtitle} style={styles.topActionBtn}>
+          <Text style={{ color: palette.primary, fontSize: 13.5, fontWeight: '700' }}>
+            {cues.length > 0 ? '换字幕' : '导入字幕'}
+          </Text>
         </Pressable>
       </View>
 
-      {/* 圆角玻璃边框 16:9 本地播放器 */}
-      <View style={styles.videoShell}>
-        <View style={styles.videoWrap}>
-          <VideoView player={player} style={styles.video} nativeControls contentFit="contain" />
-        </View>
+      <View style={styles.videoWrap}>
+        <VideoView player={player} style={styles.video} nativeControls contentFit="contain" />
       </View>
 
       {replayTarget ? (
-        <View style={{ paddingHorizontal: 16, marginTop: 10 }}>
-          <GlassCard variant="tintedBlue" radius={18} contentStyle={styles.replayNoticeRow}>
-            <Text style={styles.replayNoticeText} numberOfLines={2}>
-              已定位至 {formatSeconds(replayTarget.startSeconds)}：“{replayTarget.sentence}”
-            </Text>
-            <GlassButton title="返回练习" compact onPress={handleLeave} />
-          </GlassCard>
+        <View style={[styles.banner, { backgroundColor: palette.primarySoftBg, borderColor: palette.primaryBorder }]}>
+          <Text style={{ color: palette.textPrimary, fontSize: 13, fontWeight: '600', flex: 1 }} numberOfLines={2}>
+            已定位至 {formatSeconds(replayTarget.startSeconds)}：“{replayTarget.sentence}”
+          </Text>
+          <ActionButton title="返回练习" compact onPress={handleLeave} />
         </View>
       ) : null}
 
       {toastMsg ? (
-        <View style={{ paddingHorizontal: 16, marginTop: 8 }}>
-          <GlassCard variant="tintedGreen" radius={14} contentStyle={{ paddingVertical: 9, paddingHorizontal: 14 }}>
-            <Text style={styles.toastText}>{toastMsg}</Text>
-          </GlassCard>
+        <View style={[styles.banner, { backgroundColor: palette.successBg, borderColor: palette.successBorder }]}>
+          <Text style={{ color: palette.success, fontSize: 13, fontWeight: '700' }}>{toastMsg}</Text>
         </View>
       ) : null}
 
-      {/* 字幕列表标题栏 */}
-      <View style={styles.subHeader}>
-        <Text style={styles.subHeaderTitle}>逐句字幕 · 点句回听 · 点词查词</Text>
-        <GlassPill label="英 / 中" tone="blue" />
+      <View style={styles.subBar}>
+        <Text style={{ color: palette.textSecondary, fontSize: 13, fontWeight: '700' }}>
+          逐句字幕 · 点句回听 · 点词查义
+        </Text>
+        <Pressable
+          onPress={() => setLargeTokenMode((v) => !v)}
+          accessibilityRole="button"
+          style={[
+            styles.modeChip,
+            {
+              backgroundColor: largeTokenMode ? palette.primarySoftBg : palette.surface,
+              borderColor: largeTokenMode ? palette.primary : palette.border,
+            },
+          ]}
+        >
+          <Text style={{ color: largeTokenMode ? palette.primary : palette.textSecondary, fontSize: 12, fontWeight: '700' }}>
+            {largeTokenMode ? '标准行' : '放大词表'}
+          </Text>
+        </Pressable>
       </View>
 
-      <ScrollView
-        style={styles.cueList}
-        contentContainerStyle={styles.cueListContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.cueContent} showsVerticalScrollIndicator={false}>
         {cues.length === 0 ? (
-          <GlassCard variant="regular" radius={22} contentStyle={{ gap: 14 }}>
-            <Text style={styles.emptyCueText}>
-              当前视频尚未关联字幕。点击右上角“导入字幕”选择 cuelearn_demo_context.srt 即可逐句高亮并点词收藏。
+          <SurfaceCard style={{ gap: 12 }}>
+            <Text style={{ color: palette.textSecondary, fontSize: 14, lineHeight: 21 }}>
+              当前视频尚未关联字幕。导入 .srt 或 .vtt 文件后即可逐句高亮并点词收藏。
             </Text>
-            <GlassButton title="选择本地 SRT / VTT 字幕" variant="glass" icon="document-text-outline" onPress={handleImportSubtitle} />
-          </GlassCard>
+            <ActionButton title="选择本地 SRT / VTT 字幕" variant="secondary" icon="document-text-outline" onPress={handleImportSubtitle} />
+          </SurfaceCard>
         ) : (
           cues.map((cue, idx) => {
             const isActive = idx === activeCueIndex;
@@ -296,29 +288,47 @@ export function PlayerScreen({
             return (
               <Pressable
                 key={cue.index}
-                style={[styles.cueRow, isActive && styles.cueRowActive]}
                 onPress={() => handleSeekCue(cue)}
+                style={[
+                  styles.cueRow,
+                  {
+                    backgroundColor: isActive ? palette.surface : palette.bg,
+                    borderColor: isActive ? palette.primary : palette.border,
+                  },
+                ]}
               >
-                {isActive ? <View style={styles.activeGlowBar} /> : null}
-                <Text style={[styles.cueTime, isActive && styles.cueTimeActive]}>
+                <Text style={[styles.cueTime, { color: isActive ? palette.primary : palette.textMuted }]}>
                   {formatSeconds(cue.startSeconds)}
                 </Text>
-                <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flex: 1, gap: 6 }}>
                   <View style={styles.tokenWrap}>
                     {tokens.map((tk, tIdx) => {
-                      const isKnownTarget = lookupLocalWord(tk) !== null;
+                      const isTarget = lookupLocalWord(tk) !== null;
                       return (
                         <Pressable
                           key={`${cue.index}-${tIdx}`}
                           onPress={() => handleTapWord(tk, cue)}
-                          style={isKnownTarget ? styles.targetTokenChip : styles.plainToken}
+                          style={[
+                            largeTokenMode && styles.largeTokenChip,
+                            isTarget && {
+                              backgroundColor: palette.primarySoftBg,
+                              borderColor: palette.primaryBorder,
+                              borderWidth: 1,
+                              borderRadius: 6,
+                              paddingHorizontal: 6,
+                              paddingVertical: 2,
+                              marginRight: 4,
+                              marginVertical: 2,
+                            },
+                          ]}
                         >
                           <Text
-                            style={[
-                              styles.cueEnglish,
-                              isActive && styles.cueEnglishActive,
-                              isKnownTarget && styles.targetTokenText,
-                            ]}
+                            style={{
+                              fontSize: largeTokenMode ? 18 : 15.5,
+                              lineHeight: largeTokenMode ? 26 : 23,
+                              color: isTarget ? palette.primary : palette.textPrimary,
+                              fontWeight: isTarget || isActive ? '700' : '400',
+                            }}
                           >
                             {tk}{' '}
                           </Text>
@@ -326,7 +336,9 @@ export function PlayerScreen({
                       );
                     })}
                   </View>
-                  {cue.chinese ? <Text style={styles.cueChinese}>{cue.chinese}</Text> : null}
+                  {cue.chinese ? (
+                    <Text style={{ color: palette.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{cue.chinese}</Text>
+                  ) : null}
                 </View>
               </Pressable>
             );
@@ -334,59 +346,49 @@ export function PlayerScreen({
         )}
       </ScrollView>
 
-      {/* iOS 26 悬浮液态玻璃底部词卡抽屉 */}
+      {/* 实色底部词义面板 */}
       {selectedWord && selectedCue ? (
-        <View style={styles.sheetShadowWrap}>
-          <View style={styles.sheetClip}>
-            <BlurView
-              intensity={65}
-              tint="light"
-              experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : 'none'}
-              style={StyleSheet.absoluteFill}
-            />
-            <LinearGradient
-              colors={['rgba(255,255,255,0.94)', 'rgba(244,249,255,0.84)', 'rgba(255,255,255,0.92)']}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.sheetBody}>
-              <View style={styles.sheetHandle} />
-              <View style={styles.sheetHeader}>
-                <View style={{ gap: 4 }}>
-                  <Text style={styles.sheetWord}>{selectedWord}</Text>
-                  {selectedPhonetic ? (
-                    <GlassPill label={selectedPhonetic} tone="neutral" />
-                  ) : null}
-                </View>
-                <Pressable
-                  style={styles.closeGlassBtn}
-                  onPress={() => {
-                    setSelectedWord(null);
-                    player.play();
-                  }}
-                >
-                  <Ionicons name="close" size={18} color={COLORS.labelSecondary} />
-                </Pressable>
-              </View>
-
-              <TextInput
-                style={styles.meaningInput}
-                value={selectedMeaning}
-                onChangeText={setSelectedMeaning}
-                placeholder="输入或编辑中文释义"
-                placeholderTextColor={COLORS.labelTertiary}
-              />
-              <Text style={styles.sheetHint}>
-                收藏时会同步保存原句与时间点（{formatSeconds(selectedCue.startSeconds)}）至 PocketBase。
-              </Text>
-
-              <GlassButton
-                title="收藏这个词和原句"
-                icon="bookmark"
-                onPress={handleCollectWord}
-                loading={savingWord}
-              />
+        <View style={[styles.sheet, { backgroundColor: palette.surface, borderTopColor: palette.border }]}>
+          <View style={styles.sheetTop}>
+            <View>
+              <Text style={[styles.sheetWord, { color: palette.textPrimary }]}>{selectedWord}</Text>
+              {selectedPhonetic ? (
+                <Text style={{ color: palette.textSecondary, fontSize: 13, marginTop: 2 }}>{selectedPhonetic}</Text>
+              ) : null}
             </View>
+            <Pressable
+              onPress={() => {
+                setSelectedWord(null);
+                player.play();
+              }}
+              accessibilityLabel="关闭词卡"
+              style={[styles.closeBtn, { backgroundColor: palette.surfaceElevated }]}
+            >
+              <Ionicons name="close" size={20} color={palette.textSecondary} />
+            </Pressable>
           </View>
+
+          <Text style={{ color: palette.textSecondary, fontSize: 13 }} numberOfLines={2}>
+            原句（{formatSeconds(selectedCue.startSeconds)}）：{selectedCue.english}
+          </Text>
+
+          <TextInput
+            style={[
+              styles.meaningInput,
+              { backgroundColor: palette.surfaceElevated, borderColor: palette.border, color: palette.textPrimary },
+            ]}
+            value={selectedMeaning}
+            onChangeText={setSelectedMeaning}
+            placeholder="输入或编辑中文释义"
+            placeholderTextColor={palette.textMuted}
+          />
+
+          <ActionButton
+            title="收藏这个词和原句"
+            icon="bookmark-outline"
+            onPress={handleCollectWord}
+            loading={savingWord}
+          />
         </View>
       ) : null}
     </View>
@@ -394,251 +396,72 @@ export function PlayerScreen({
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
+  root: { flex: 1 },
   topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    minHeight: 54,
+    borderBottomWidth: 1,
+    gap: 8,
+  },
+  backBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 2 },
+  backText: { fontSize: 15, fontWeight: '700' },
+  topTitle: { flex: 1, fontSize: 16, fontWeight: '800', textAlign: 'center' },
+  topActionBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  videoWrap: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000000' },
+  video: { width: '100%', height: '100%' },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginHorizontal: 16,
+    marginTop: 10,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  subBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    gap: 10,
   },
-  circleGlassBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.82)',
+  modeChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.95)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
   },
-  topTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: COLORS.labelPrimary,
-    flex: 1,
-    textAlign: 'center',
-  },
-  subGlassPill: {
-    backgroundColor: 'rgba(255,255,255,0.82)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.95)',
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: RADIUS.pill,
-  },
-  subGlassPillText: {
-    color: COLORS.systemBlue,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  videoShell: {
-    paddingHorizontal: 16,
-  },
-  videoWrap: {
-    width: '100%',
-    aspectRatio: 16 / 9,
-    borderRadius: 22,
-    overflow: 'hidden',
-    backgroundColor: '#0F172A',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.88)',
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 18,
-    elevation: 6,
-  },
-  video: {
-    width: '100%',
-    height: '100%',
-  },
-  replayNoticeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    padding: 12,
-  },
-  replayNoticeText: {
-    color: COLORS.labelPrimary,
-    fontSize: 13,
-    fontWeight: '600',
-    flex: 1,
-  },
-  toastText: {
-    color: COLORS.systemGreenText,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  subHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 18,
-    paddingTop: 12,
-    paddingBottom: 8,
-  },
-  subHeaderTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.labelSecondary,
-  },
-  cueList: {
-    flex: 1,
-  },
-  cueListContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 28,
-    gap: 8,
-  },
-  emptyCueText: {
-    color: COLORS.labelSecondary,
-    fontSize: 14,
-    lineHeight: 22,
-  },
+  cueContent: { paddingHorizontal: 16, paddingBottom: 28, gap: 10 },
   cueRow: {
     flexDirection: 'row',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 20,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
     gap: 10,
-    backgroundColor: 'rgba(255,255,255,0.46)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.65)',
-    position: 'relative',
   },
-  cueRowActive: {
-    backgroundColor: 'rgba(255,255,255,0.88)',
-    borderColor: COLORS.systemBlueBorder,
-    shadowColor: COLORS.systemBlue,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 3,
-  },
-  activeGlowBar: {
-    position: 'absolute',
-    left: 4,
-    top: 12,
-    bottom: 12,
-    width: 4,
-    borderRadius: 2,
-    backgroundColor: COLORS.systemBlue,
-  },
-  cueTime: {
-    fontSize: 12,
-    color: COLORS.labelTertiary,
-    width: 40,
-    marginTop: 3,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '600',
-  },
-  cueTimeActive: {
-    color: COLORS.systemBlue,
-    fontWeight: '700',
-  },
-  tokenWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-  },
-  plainToken: {
-    paddingVertical: 1,
-  },
-  targetTokenChip: {
-    backgroundColor: COLORS.systemBlueGlass,
-    borderWidth: 1,
-    borderColor: COLORS.systemBlueBorder,
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    marginRight: 3,
-    marginVertical: 1,
-  },
-  cueEnglish: {
-    fontSize: 15.5,
-    lineHeight: 23,
-    color: COLORS.labelPrimary,
-  },
-  cueEnglishActive: {
-    fontWeight: '600',
-  },
-  targetTokenText: {
-    color: COLORS.systemBlueDeep,
-    fontWeight: '700',
-  },
-  cueChinese: {
-    fontSize: 13,
-    color: COLORS.labelSecondary,
-    lineHeight: 19,
-  },
-  sheetShadowWrap: {
-    paddingHorizontal: 12,
-    paddingBottom: 10,
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: -8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 24,
-    elevation: 12,
-  },
-  sheetClip: {
-    borderRadius: 28,
-    overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.96)',
-  },
-  sheetBody: {
-    padding: 20,
+  cueTime: { width: 42, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'], marginTop: 3 },
+  tokenWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  largeTokenChip: { paddingVertical: 4, paddingHorizontal: 4 },
+  sheet: {
+    borderTopWidth: 1,
+    paddingHorizontal: SPACING.page,
+    paddingTop: 16,
+    paddingBottom: 20,
     gap: 12,
   },
-  sheetHandle: {
-    alignSelf: 'center',
-    width: 38,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(60,60,67,0.22)',
-    marginBottom: 2,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  sheetWord: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: COLORS.labelPrimary,
-    letterSpacing: -0.6,
-  },
-  closeGlassBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(118,118,128,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  sheetTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  sheetWord: { fontSize: 26, fontWeight: '800' },
+  closeBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   meaningInput: {
-    backgroundColor: 'rgba(255,255,255,0.85)',
     borderWidth: 1,
-    borderColor: COLORS.separator,
-    borderRadius: 14,
+    borderRadius: RADIUS.md,
     paddingHorizontal: 14,
-    paddingVertical: 11,
+    minHeight: 46,
     fontSize: 15,
-    color: COLORS.labelPrimary,
-  },
-  sheetHint: {
-    fontSize: 12,
-    color: COLORS.labelSecondary,
   },
 });

@@ -1,0 +1,29 @@
+{
+  "target": "retention_24h",
+  "status": "INSUFFICIENT_DATA",
+  "active_model_version": null,
+  "data_audit": {
+    "source_csv": "ml\\data\\real_learning_data.csv",
+    "historical_rows_inspected": 85,
+    "recoverable_24h_anchors": 0,
+    "valid_mature_y24_labels": 0,
+    "learners_with_valid_y24": 0,
+    "reason": "历史 v2 CSV 仅含即时首答特征，缺少 24h 复测锚点、等价平行题、再暴露日志与 56h 成熟截止时间，无法回溯构造真实 y24 标签。"
+  },
+  "activation_gate": {
+    "min_learners": 30,
+    "min_valid_mature_labels": 300,
+    "min_positive_labels": 50,
+    "min_negative_labels": 50,
+    "max_bin_calibration_error": 0.1,
+    "min_samples_per_display_bin": 30
+  },
+  "gap_to_enable": {
+    "missing_learners": 30,
+    "missing_valid_labels": 300,
+    "missing_positive_labels": 50,
+    "missing_negative_labels": 50
+  },
+  "workflow_path": "ml/v3/retention_24h.ows",
+  "policy_when_unready": "前端透明显示「正在积累次日复测记录」，不展示虚构概率，仅启用 24h 回访任务采集链路。"
+}
